@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Lamaran;
+use Illuminate\Http\Request;
 
 class PelamarController extends Controller
 {
-    public function dasbor()
+    public function dasbor(Request $request)
     {
-        $user = auth()->user();
+        $user = $request->user();
 
         $lamaran = Lamaran::with('lowongan.cabang')
             ->where('user_id', $user->id)
@@ -37,5 +38,37 @@ class PelamarController extends Controller
             'diproses' => $lamaran->whereIn('status', ['menunggu', 'ditinjau', 'lolos_administrasi', 'tahap_seleksi'])->count(),
             'diterima' => $lamaran->where('status', 'diterima')->count(),
         ]);
+    }
+
+    /** Kartu "Status lamaran terbaru". */
+    public function lamaranTerbaru(Request $request)
+    {
+        $lamaran = Lamaran::with('lowongan')
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->first();
+
+        return view('dasbor.lamaran-terbaru', ['lamaran' => $lamaran]);
+    }
+
+    /** Daftar semua lamaran milik pelamar. */
+    public function lamaranSemua(Request $request)
+    {
+        $daftar = Lamaran::with('lowongan')
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->get();
+
+        return view('dasbor.lamaran-semua', ['daftar' => $daftar]);
+    }
+
+    /** Garis waktu satu lamaran (hanya boleh milik sendiri). */
+    public function lamaranDetail(Request $request, int $id)
+    {
+        $lamaran = Lamaran::with('lowongan')
+            ->where('user_id', $request->user()->id)
+            ->findOrFail($id);
+
+        return view('dasbor.lamaran-detail', ['lamaran' => $lamaran]);
     }
 }

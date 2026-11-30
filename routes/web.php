@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\FotoProfilController;
 use App\Http\Controllers\HalamanController;
 use App\Http\Controllers\HrdController;
 use App\Http\Controllers\PelamarController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Middleware\EnsureRole;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Halaman yang bisa dibuka siapa saja ----------
@@ -23,11 +25,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/beranda', [BerandaController::class, 'utama'])->name('home');
 
     // Alamat lama bawaan Breeze: diarahkan ke dasbor sesuai role
-    Route::get('/dashboard', fn () => redirect(auth()->user()->dashboardUrl()))->name('dashboard');
+    Route::get('/dashboard', fn (Request $request) => redirect($request->user()->dashboardUrl()))->name('dashboard');
 
     // Profil pengguna
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+
+    // Foto profil (upload hasil crop & hapus)
+    Route::post('/profil/foto', [FotoProfilController::class, 'simpan'])->name('profil.foto.simpan');
+    Route::delete('/profil/foto', [FotoProfilController::class, 'hapus'])->name('profil.foto.hapus');
 
     // Bawaan Breeze (hapus akun dll.)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -38,6 +44,11 @@ Route::middleware('auth')->group(function () {
 // ---------- Dasbor per role ----------
 Route::middleware(['auth', EnsureRole::class . ':pelamar'])->group(function () {
     Route::get('/dasbor', [PelamarController::class, 'dasbor'])->name('pelamar.dasbor');
+
+    // Lamaran saya: kartu terbaru -> daftar semua -> garis waktu per lamaran
+    Route::get('/lamaran-saya', [PelamarController::class, 'lamaranTerbaru'])->name('pelamar.lamaran');
+    Route::get('/lamaran-saya/semua', [PelamarController::class, 'lamaranSemua'])->name('pelamar.lamaran.semua');
+    Route::get('/lamaran-saya/{id}', [PelamarController::class, 'lamaranDetail'])->whereNumber('id')->name('pelamar.lamaran.detail');
 });
 
 Route::middleware(['auth', EnsureRole::class . ':hrd'])->group(function () {

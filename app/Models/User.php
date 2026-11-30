@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -51,6 +52,24 @@ class User extends Authenticatable
     public function landingUrl(): string
     {
         return $this->isPelamar() ? route('home') : $this->dashboardUrl();
+    }
+
+    /** Alamat foto profil, atau null kalau belum ada. */
+    public function fotoUrl(): ?string
+    {
+        return $this->foto_profil ? asset('storage/' . $this->foto_profil) : null;
+    }
+
+    /** Kata pertama dari nama lengkap: "Damar Inam Prasetyo" menjadi "Damar". */
+    public function namaDepan(): string
+    {
+        return Str::words(trim($this->name), 1, '');
+    }
+
+    /** Huruf pertama nama untuk avatar: "Damar" menjadi "D". */
+    public function inisial(): string
+    {
+        return mb_strtoupper(mb_substr(trim($this->name), 0, 1));
     }
 
     public function profil(): HasOne

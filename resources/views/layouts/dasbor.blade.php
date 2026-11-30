@@ -36,6 +36,7 @@
     $role = $u->role;
 
     // [label, ikon, alamat (null = belum tersedia), aktif?]
+    // Pelamar tidak memakai menu samping (navigasinya lewat popup foto profil).
     $menu = match ($role) {
         'admin' => [
             ['Dasbor',            'dashboard',            route('admin.dasbor'), request()->routeIs('admin.dasbor')],
@@ -57,15 +58,10 @@
             ['Pengumuman',        'campaign',             null, false],
             ['Profil Saya',       'person',               route('profil'), request()->routeIs('profil')],
         ],
-        default => [
-            ['Dasbor',            'dashboard',            route('pelamar.dasbor'), request()->routeIs('pelamar.dasbor')],
-            ['Daftar Lowongan',   'work',                 route('lowongan'), false],
-            ['Program Magang',    'school',               route('magang'), false],
-            ['Lamaran Saya',      'description',          route('pelamar.dasbor') . '#lamaran-saya', false],
-            ['Status Seleksi',    'fact_check',           route('pelamar.dasbor') . '#status-seleksi', false],
-            ['Profil Saya',       'person',               route('profil'), request()->routeIs('profil')],
-        ],
+        default => [],
     };
+
+    $adaMenu = count($menu) > 0;
 @endphp
 
 {{-- Bilah atas --}}
@@ -79,45 +75,40 @@
     </a>
     <div class="flex items-center gap-2 text-sm">
         <a href="{{ route('tentang') }}" class="hidden md:inline px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low">Lihat Website</a>
-        <a href="{{ route('profil') }}" class="hidden sm:flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-surface-container-low hover:bg-surface-container transition-colors">
-            <span class="w-8 h-8 rounded-full bg-primary text-white grid place-items-center text-sm font-bold">{{ strtoupper(mb_substr($u->name, 0, 1)) }}</span>
-            <span class="font-semibold text-primary">{{ \Illuminate\Support\Str::words($u->name, 1, '') }}</span>
-        </a>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="px-4 py-2 rounded-lg text-on-tertiary-container font-semibold hover:bg-error-container/60 transition-colors">Keluar</button>
-        </form>
+        <x-avatar-menu />
     </div>
 </header>
 
-<div class="pt-16 lg:pl-64">
-    {{-- Menu samping --}}
-    <aside class="hidden lg:flex fixed left-0 top-16 bottom-0 w-64 bg-white border-r border-surface-container flex-col p-4 gap-1 overflow-y-auto">
-        <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-outline">Menu {{ $u->roleLabel() }}</p>
-        @foreach ($menu as [$label, $ikon, $url, $aktif])
-            @if ($url)
-                <a href="{{ $url }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ $aktif ? 'bg-primary text-white font-semibold' : 'text-on-surface-variant hover:bg-surface-container-low' }}">
-                    <span class="material-symbols-outlined text-[20px]">{{ $ikon }}</span>{{ $label }}
-                </a>
-            @else
-                <div class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-outline cursor-not-allowed" title="Fitur ini segera hadir">
-                    <span class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px]">{{ $ikon }}</span>{{ $label }}</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">Segera</span>
-                </div>
-            @endif
-        @endforeach
-    </aside>
+<div class="pt-16 {{ $adaMenu ? 'lg:pl-64' : '' }}">
+    @if ($adaMenu)
+        {{-- Menu samping (Admin & HRD) --}}
+        <aside class="hidden lg:flex fixed left-0 top-16 bottom-0 w-64 bg-white border-r border-surface-container flex-col p-4 gap-1 overflow-y-auto">
+            <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-outline">Menu {{ $u->roleLabel() }}</p>
+            @foreach ($menu as [$label, $ikon, $url, $aktif])
+                @if ($url)
+                    <a href="{{ $url }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ $aktif ? 'bg-primary text-white font-semibold' : 'text-on-surface-variant hover:bg-surface-container-low' }}">
+                        <span class="material-symbols-outlined text-[20px]">{{ $ikon }}</span>{{ $label }}
+                    </a>
+                @else
+                    <div class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-outline cursor-not-allowed" title="Fitur ini segera hadir">
+                        <span class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px]">{{ $ikon }}</span>{{ $label }}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">Segera</span>
+                    </div>
+                @endif
+            @endforeach
+        </aside>
 
-    {{-- Menu versi HP --}}
-    <nav class="lg:hidden bg-white border-b border-surface-container px-4 py-2 flex gap-2 overflow-x-auto text-sm">
-        @foreach ($menu as [$label, $ikon, $url, $aktif])
-            @if ($url)
-                <a href="{{ $url }}" class="shrink-0 px-3 py-1.5 rounded-full {{ $aktif ? 'bg-primary text-white font-semibold' : 'bg-surface-container-low text-on-surface-variant' }}">{{ $label }}</a>
-            @endif
-        @endforeach
-    </nav>
+        {{-- Menu versi HP (Admin & HRD) --}}
+        <nav class="lg:hidden bg-white border-b border-surface-container px-4 py-2 flex gap-2 overflow-x-auto text-sm">
+            @foreach ($menu as [$label, $ikon, $url, $aktif])
+                @if ($url)
+                    <a href="{{ $url }}" class="shrink-0 px-3 py-1.5 rounded-full {{ $aktif ? 'bg-primary text-white font-semibold' : 'bg-surface-container-low text-on-surface-variant' }}">{{ $label }}</a>
+                @endif
+            @endforeach
+        </nav>
+    @endif
 
-    <main class="p-4 lg:p-8 max-w-6xl">
+    <main class="p-4 lg:p-8 max-w-6xl {{ $adaMenu ? '' : 'mx-auto' }}">
         @yield('content')
     </main>
 </div>

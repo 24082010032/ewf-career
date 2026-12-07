@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\AdminController;
@@ -31,32 +32,63 @@ Route::middleware('auth')->group(function () {
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
-    // Foto profil (upload hasil crop & hapus)
+    // Foto profil
     Route::post('/profil/foto', [FotoProfilController::class, 'simpan'])->name('profil.foto.simpan');
     Route::delete('/profil/foto', [FotoProfilController::class, 'hapus'])->name('profil.foto.hapus');
 
-    // Bawaan Breeze (hapus akun dll.)
+    // Bawaan Breeze
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// ---------- Dasbor per role ----------
+// ---------- Dasbor Pelamar ----------
 Route::middleware(['auth', EnsureRole::class . ':pelamar'])->group(function () {
     Route::get('/dasbor', [PelamarController::class, 'dasbor'])->name('pelamar.dasbor');
 
-    // Lamaran saya: kartu terbaru -> daftar semua -> garis waktu per lamaran
     Route::get('/lamaran-saya', [PelamarController::class, 'lamaranTerbaru'])->name('pelamar.lamaran');
     Route::get('/lamaran-saya/semua', [PelamarController::class, 'lamaranSemua'])->name('pelamar.lamaran.semua');
-    Route::get('/lamaran-saya/{id}', [PelamarController::class, 'lamaranDetail'])->whereNumber('id')->name('pelamar.lamaran.detail');
+    Route::get('/lamaran-saya/{id}', [PelamarController::class, 'lamaranDetail'])
+        ->whereNumber('id')
+        ->name('pelamar.lamaran.detail');
 });
 
+// ---------- Dasbor HRD ----------
 Route::middleware(['auth', EnsureRole::class . ':hrd'])->group(function () {
     Route::get('/hrd', [HrdController::class, 'dasbor'])->name('hrd.dasbor');
 });
 
+// ---------- Dasbor dan Kelola Admin ----------
 Route::middleware(['auth', EnsureRole::class . ':admin'])->group(function () {
     Route::get('/admin', [AdminController::class, 'dasbor'])->name('admin.dasbor');
+
+    // Kelola seluruh akun
+    Route::get('/admin/kelola-akun', [AdminController::class, 'kelolaAkun'])->name('admin.akun');
+
+    // Kelola HRD
+    Route::get('/admin/kelola-hrd', [AdminController::class, 'kelolaHrd'])->name('admin.hrd');
+
+    Route::get('/admin/kelola-hrd/tambah', [AdminController::class, 'tambahHrd'])
+        ->name('admin.hrd.create');
+
+    Route::post('/admin/kelola-hrd', [AdminController::class, 'simpanHrd'])
+        ->name('admin.hrd.store');
+
+    Route::get('/admin/kelola-hrd/{user}/edit', [AdminController::class, 'editHrd'])
+        ->whereNumber('user')
+        ->name('admin.hrd.edit');
+
+    Route::put('/admin/kelola-hrd/{user}', [AdminController::class, 'updateHrd'])
+        ->whereNumber('user')
+        ->name('admin.hrd.update');
+
+    Route::patch('/admin/kelola-hrd/{user}/status', [AdminController::class, 'ubahStatusHrd'])
+        ->whereNumber('user')
+        ->name('admin.hrd.toggle');
+
+    Route::delete('/admin/kelola-hrd/{user}', [AdminController::class, 'hapusHrd'])
+        ->whereNumber('user')
+        ->name('admin.hrd.destroy');
 });
 
 require __DIR__.'/auth.php';

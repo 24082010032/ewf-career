@@ -13,7 +13,7 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'role'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'is_active'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -22,6 +22,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -60,13 +61,13 @@ class User extends Authenticatable
         return $this->foto_profil ? asset('storage/' . $this->foto_profil) : null;
     }
 
-    /** Kata pertama dari nama lengkap: "Damar Inam Prasetyo" menjadi "Damar". */
+    /** Kata pertama dari nama lengkap. */
     public function namaDepan(): string
     {
         return Str::words(trim($this->name), 1, '');
     }
 
-    /** Huruf pertama nama untuk avatar: "Damar" menjadi "D". */
+    /** Huruf pertama nama untuk avatar. */
     public function inisial(): string
     {
         return mb_strtoupper(mb_substr(trim($this->name), 0, 1));

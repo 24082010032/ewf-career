@@ -35,28 +35,26 @@
     $u    = auth()->user();
     $role = $u->role;
 
-    // [label, ikon, alamat (null = belum tersedia), aktif?]
-    // Pelamar tidak memakai menu samping (navigasinya lewat popup foto profil).
+    // [label, ikon, alamat, aktif?]
     $menu = match ($role) {
         'admin' => [
-            ['Dasbor',            'dashboard',            route('admin.dasbor'), request()->routeIs('admin.dasbor')],
-            ['Kelola Akun',       'manage_accounts',      null, false],
-            ['Kelola Role',       'admin_panel_settings', null, false],
-            ['Kelola HRD',        'badge',                null, false],
-            ['Profil Perusahaan', 'business',             null, false],
-            ['Konten Website',    'article',              null, false],
-            ['Laporan',           'assessment',           null, false],
-            ['Profil Saya',       'person',               route('profil'), request()->routeIs('profil')],
+            ['Dasbor',            'dashboard',       route('admin.dasbor'), request()->routeIs('admin.dasbor')],
+            ['Kelola Akun',       'manage_accounts', route('admin.akun'), request()->routeIs('admin.akun')],
+            ['Kelola HRD',        'badge',           route('admin.hrd'), request()->routeIs('admin.hrd*')],
+            ['Profil Perusahaan', 'business',        null, false],
+            ['Konten Website',    'article',         null, false],
+            ['Laporan',           'assessment',      null, false],
+            ['Profil Saya',       'person',          route('profil'), request()->routeIs('profil')],
         ],
         'hrd' => [
-            ['Dasbor',            'dashboard',            route('hrd.dasbor'), request()->routeIs('hrd.dasbor')],
-            ['Lowongan Kerja',    'work',                 null, false],
-            ['Program Magang',    'school',               null, false],
-            ['Data Pelamar',      'groups',               null, false],
-            ['Dokumen Pelamar',   'folder_shared',        null, false],
-            ['Seleksi & Status',  'fact_check',           null, false],
-            ['Pengumuman',        'campaign',             null, false],
-            ['Profil Saya',       'person',               route('profil'), request()->routeIs('profil')],
+            ['Dasbor',            'dashboard',      route('hrd.dasbor'), request()->routeIs('hrd.dasbor')],
+            ['Lowongan Kerja',    'work',           null, false],
+            ['Program Magang',   'school',         null, false],
+            ['Data Pelamar',      'groups',         null, false],
+            ['Dokumen Pelamar',   'folder_shared',  null, false],
+            ['Seleksi & Status',  'fact_check',     null, false],
+            ['Pengumuman',        'campaign',       null, false],
+            ['Profil Saya',       'person',         route('profil'), request()->routeIs('profil')],
         ],
         default => [],
     };

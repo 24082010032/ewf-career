@@ -7,10 +7,15 @@ use App\Models\Lowongan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class AdminController extends Controller
 {
+    // =====================================================
+    // DASHBOARD ADMIN
+    // =====================================================
+
     public function dasbor()
     {
         $perRole = User::selectRaw('role, count(*) as total')
@@ -18,13 +23,17 @@ class AdminController extends Controller
             ->pluck('total', 'role');
 
         return view('dasbor.admin', [
-            'totalAkun'   => User::count(),
-            'perRole'     => $perRole,
-            'lowongan'    => Lowongan::aktif()->count(),
+            'totalAkun' => User::count(),
+            'perRole' => $perRole,
+            'lowongan' => Lowongan::aktif()->count(),
             'pendaftaran' => Lamaran::count(),
             'akunTerbaru' => User::latest()->take(8)->get(),
         ]);
     }
+
+    // =====================================================
+    // KELOLA AKUN
+    // =====================================================
 
     public function kelolaAkun(Request $request)
     {
@@ -58,7 +67,10 @@ class AdminController extends Controller
         ]);
     }
 
-    // Menampilkan daftar HRD
+    // =====================================================
+    // KELOLA HRD
+    // =====================================================
+
     public function kelolaHrd(Request $request)
     {
         $query = User::where('role', 'hrd');
@@ -81,13 +93,11 @@ class AdminController extends Controller
         ]);
     }
 
-    // Menampilkan formulir tambah HRD
     public function tambahHrd()
     {
         return view('dasbor.admin.hrd.create');
     }
 
-    // Menyimpan akun HRD baru
     public function simpanHrd(Request $request)
     {
         $validated = $request->validate([
@@ -109,7 +119,6 @@ class AdminController extends Controller
             ->with('success', 'Akun HRD berhasil ditambahkan.');
     }
 
-    // Menampilkan formulir edit HRD
     public function editHrd(User $user)
     {
         abort_unless($user->role === 'hrd', 404);
@@ -119,7 +128,6 @@ class AdminController extends Controller
         ]);
     }
 
-    // Memperbarui data HRD
     public function updateHrd(Request $request, User $user)
     {
         abort_unless($user->role === 'hrd', 404);
@@ -150,7 +158,6 @@ class AdminController extends Controller
             ->with('success', 'Data HRD berhasil diperbarui.');
     }
 
-    // Mengaktifkan atau menonaktifkan HRD
     public function ubahStatusHrd(User $user)
     {
         abort_unless($user->role === 'hrd', 404);
@@ -163,7 +170,6 @@ class AdminController extends Controller
             ->with('success', 'Status akun HRD berhasil diperbarui.');
     }
 
-    // Menghapus akun HRD jika tidak memiliki data terkait
     public function hapusHrd(User $user)
     {
         abort_unless($user->role === 'hrd', 404);
@@ -191,5 +197,242 @@ class AdminController extends Controller
         return redirect()
             ->route('admin.hrd')
             ->with('success', 'Akun HRD berhasil dihapus.');
+    }
+
+    // =====================================================
+    // MONITORING PEKERJAAN
+    // =====================================================
+
+    // Menampilkan daftar pekerjaan
+    public function monitoringPekerjaan(Request $request)
+    {
+        $query = Lowongan::where('kategori', 'karier')
+            ->withCount([
+                'lamaran',
+                'lamaran as pelamar_dalam_proses_count' => function ($q) {
+                    $q->whereIn('status', [
+                        'menunggu',
+                        'ditinjau',
+                        'lolos_administrasi',
+                        'tahap_seleksi',
+                    ]);
+                },
+                'lamaran as pelamar_diterima_count' => function ($q) {
+                    $q->where('status', 'diterima');
+                },
+                'lamaran as pelamar_ditolak_count' => function ($q) {
+                    $q->where('status', 'tidak_lolos');
+                },
+            ]);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                    ->orWhere('kode_ref', 'like', "%{$search}%")
+                    ->orWhere('departemen', 'like', "%{$search}%");
+            });
+        }
+
+        if (in_array($request->status, ['buka', 'tutup'])) {
+            $query->where('status', $request->status);
+        }
+
+        $pekerjaan = $query->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $totalPekerjaan = Lowongan::where('kategori', 'karier')->count();
+
+        $pekerjaanBuka = Lowongan::where('kategori', 'karier')
+            ->where('status', 'buka')
+            ->count();
+
+        $pekerjaanTutup = Lowongan::where('kategori', 'karier')
+            ->where('status', 'tutup')
+            ->count();
+
+        $totalPelamar = Lamaran::whereHas('lowongan', function ($q) {
+            $q->where('kategori', 'karier');
+        })->count();
+
+        $pelamarDiterima = Lamaran::where('status', 'diterima')
+            ->whereHas('lowongan', function ($q) {
+                $q->where('kategori', 'karier');
+            })->count();
+
+        $pelamarDitolak = Lamaran::where('status', 'tidak_lolos')
+            ->whereHas('lowongan', function ($q) {
+                $q->where('kategori', 'karier');
+            })->count();
+
+        return view('dasbor.admin.pekerjaan.index', [
+            'pekerjaan' => $pekerjaan,
+            'totalPekerjaan' => $totalPekerjaan,
+            'pekerjaanBuka' => $pekerjaanBuka,
+            'pekerjaanTutup' => $pekerjaanTutup,
+            'totalPelamar' => $totalPelamar,
+            'pelamarDiterima' => $pelamarDiterima,
+            'pelamarDitolak' => $pelamarDitolak,
+            'search' => $request->search,
+            'statusAktif' => $request->status,
+        ]);
+    }
+
+    // =====================================================
+    // TAMBAH PEKERJAAN
+    // =====================================================
+
+    public function tambahPekerjaan()
+    {
+        return view('dasbor.admin.pekerjaan.create');
+    }
+
+    // Menyimpan pekerjaan baru
+    public function simpanPekerjaan(Request $request)
+    {
+        $validated = $request->validate([
+            'kode_ref' => ['required', 'string', 'max:30', 'unique:lowongan,kode_ref'],
+            'judul' => ['required', 'string', 'max:150'],
+            'departemen' => ['nullable', 'string', 'max:100'],
+            'tipe' => ['required', Rule::in(['Full Time', 'Magang', 'Kontrak'])],
+            'deskripsi' => ['nullable', 'string'],
+            'tanggung_jawab' => ['nullable', 'string'],
+            'kualifikasi' => ['nullable', 'string'],
+            'benefit' => ['nullable', 'string'],
+            'min_pengalaman' => ['nullable', 'string', 'max:50'],
+            'batas_lamaran' => ['required', 'date'],
+            'status' => ['required', Rule::in(['buka', 'tutup'])],
+        ]);
+
+        $validated['kategori'] = 'karier';
+
+        Lowongan::create($validated);
+
+        return redirect()
+            ->route('admin.pekerjaan')
+            ->with('success', 'Lowongan pekerjaan berhasil ditambahkan.');
+    }
+
+    // =====================================================
+    // EDIT PEKERJAAN
+    // =====================================================
+
+    public function editPekerjaan($lowongan)
+    {
+        $pekerjaan = Lowongan::where('kategori', 'karier')
+            ->findOrFail($lowongan);
+
+        return view('dasbor.admin.pekerjaan.edit', [
+            'pekerjaan' => $pekerjaan,
+        ]);
+    }
+
+    // Memperbarui pekerjaan
+    public function updatePekerjaan(Request $request, $lowongan)
+    {
+        $pekerjaan = Lowongan::where('kategori', 'karier')
+            ->findOrFail($lowongan);
+
+        $validated = $request->validate([
+            'kode_ref' => [
+                'required',
+                'string',
+                'max:30',
+                Rule::unique('lowongan', 'kode_ref')->ignore($pekerjaan->id),
+            ],
+            'judul' => ['required', 'string', 'max:150'],
+            'departemen' => ['nullable', 'string', 'max:100'],
+            'tipe' => ['required', Rule::in(['Full Time', 'Magang', 'Kontrak'])],
+            'deskripsi' => ['nullable', 'string'],
+            'tanggung_jawab' => ['nullable', 'string'],
+            'kualifikasi' => ['nullable', 'string'],
+            'benefit' => ['nullable', 'string'],
+            'min_pengalaman' => ['nullable', 'string', 'max:50'],
+            'batas_lamaran' => ['required', 'date'],
+            'status' => ['required', Rule::in(['buka', 'tutup'])],
+        ]);
+
+        $pekerjaan->update($validated);
+
+        return redirect()
+            ->route('admin.pekerjaan')
+            ->with('success', 'Data pekerjaan berhasil diperbarui.');
+    }
+
+    // =====================================================
+    // UBAH STATUS PEKERJAAN
+    // =====================================================
+
+    public function ubahStatusPekerjaan($lowongan)
+    {
+        $pekerjaan = Lowongan::where('kategori', 'karier')
+            ->findOrFail($lowongan);
+
+        $pekerjaan->status = $pekerjaan->status === 'buka'
+            ? 'tutup'
+            : 'buka';
+
+        $pekerjaan->save();
+
+        return redirect()
+            ->route('admin.pekerjaan')
+            ->with('success', 'Status lowongan berhasil diubah menjadi ' . $pekerjaan->status . '.');
+    }
+
+    // =====================================================
+    // HAPUS PEKERJAAN
+    // =====================================================
+
+    public function hapusPekerjaan($lowongan)
+    {
+        $pekerjaan = Lowongan::where('kategori', 'karier')
+            ->findOrFail($lowongan);
+
+        // Menjaga riwayat lamaran agar tidak ikut terhapus
+        if ($pekerjaan->lamaran()->exists()) {
+            return redirect()
+                ->route('admin.pekerjaan')
+                ->with('error', 'Lowongan tidak dapat dihapus karena sudah memiliki pelamar. Silakan tutup lowongan sebagai alternatif.');
+        }
+
+        $pekerjaan->delete();
+
+        return redirect()
+            ->route('admin.pekerjaan')
+            ->with('success', 'Lowongan pekerjaan berhasil dihapus.');
+    }
+
+    // =====================================================
+    // DETAIL PEKERJAAN
+    // =====================================================
+
+    public function detailPekerjaan($lowongan)
+    {
+        $pekerjaan = Lowongan::where('kategori', 'karier')
+            ->with(['lamaran.user'])
+            ->withCount([
+                'lamaran',
+                'lamaran as pelamar_dalam_proses_count' => function ($q) {
+                    $q->whereIn('status', [
+                        'menunggu',
+                        'ditinjau',
+                        'lolos_administrasi',
+                        'tahap_seleksi',
+                    ]);
+                },
+                'lamaran as pelamar_diterima_count' => function ($q) {
+                    $q->where('status', 'diterima');
+                },
+                'lamaran as pelamar_ditolak_count' => function ($q) {
+                    $q->where('status', 'tidak_lolos');
+                },
+            ])
+            ->findOrFail($lowongan);
+
+        return view('dasbor.admin.pekerjaan.detail', [
+            'pekerjaan' => $pekerjaan,
+        ]);
     }
 }

@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\AdminController;
@@ -25,18 +24,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/memuat', fn () => view('splash'))->name('splash');
     Route::get('/beranda', [BerandaController::class, 'utama'])->name('home');
 
-    // Alamat lama bawaan Breeze: diarahkan ke dasbor sesuai role
     Route::get('/dashboard', fn (Request $request) => redirect($request->user()->dashboardUrl()))->name('dashboard');
 
-    // Profil pengguna
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
-    // Foto profil
     Route::post('/profil/foto', [FotoProfilController::class, 'simpan'])->name('profil.foto.simpan');
     Route::delete('/profil/foto', [FotoProfilController::class, 'hapus'])->name('profil.foto.hapus');
 
-    // Bawaan Breeze
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -89,6 +84,36 @@ Route::middleware(['auth', EnsureRole::class . ':admin'])->group(function () {
     Route::delete('/admin/kelola-hrd/{user}', [AdminController::class, 'hapusHrd'])
         ->whereNumber('user')
         ->name('admin.hrd.destroy');
+
+    // Monitoring Pekerjaan
+    Route::get('/admin/monitoring-pekerjaan', [AdminController::class, 'monitoringPekerjaan'])
+        ->name('admin.pekerjaan');
+
+    Route::get('/admin/monitoring-pekerjaan/tambah', [AdminController::class, 'tambahPekerjaan'])
+        ->name('admin.pekerjaan.create');
+
+    Route::post('/admin/monitoring-pekerjaan', [AdminController::class, 'simpanPekerjaan'])
+        ->name('admin.pekerjaan.store');
+
+    Route::get('/admin/monitoring-pekerjaan/{lowongan}/edit', [AdminController::class, 'editPekerjaan'])
+        ->whereNumber('lowongan')
+        ->name('admin.pekerjaan.edit');
+
+    Route::put('/admin/monitoring-pekerjaan/{lowongan}', [AdminController::class, 'updatePekerjaan'])
+        ->whereNumber('lowongan')
+        ->name('admin.pekerjaan.update');
+
+    Route::patch('/admin/monitoring-pekerjaan/{lowongan}/status', [AdminController::class, 'ubahStatusPekerjaan'])
+        ->whereNumber('lowongan')
+        ->name('admin.pekerjaan.toggle');
+
+    Route::delete('/admin/monitoring-pekerjaan/{lowongan}', [AdminController::class, 'hapusPekerjaan'])
+        ->whereNumber('lowongan')
+        ->name('admin.pekerjaan.destroy');
+
+    Route::get('/admin/monitoring-pekerjaan/{lowongan}', [AdminController::class, 'detailPekerjaan'])
+        ->whereNumber('lowongan')
+        ->name('admin.pekerjaan.detail');
 });
 
 require __DIR__.'/auth.php';

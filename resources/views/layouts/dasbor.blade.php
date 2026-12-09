@@ -114,6 +114,24 @@
             overflow: hidden;
         }
 
+        /* PERBAIKAN TEKS SIDEBAR */
+        .admin-sidebar-brand-text {
+            flex: 1;
+            min-width: 0;
+            overflow: visible;
+        }
+
+        .admin-sidebar-brand-text span {
+            display: block;
+            white-space: nowrap;
+        }
+
+        .admin-sidebar-heading {
+            white-space: nowrap;
+            overflow: visible;
+            letter-spacing: 1.5px;
+        }
+
         #admin-sidebar.collapsed .admin-menu-text,
         #admin-sidebar.collapsed .admin-sidebar-heading,
         #admin-sidebar.collapsed .admin-sidebar-brand-text,
@@ -225,14 +243,9 @@
             ['Dasbor', 'dashboard', route('admin.dasbor'), request()->routeIs('admin.dasbor')],
             ['Kelola Akun', 'manage_accounts', route('admin.akun'), request()->routeIs('admin.akun')],
             ['Kelola HRD', 'badge', route('admin.hrd'), request()->routeIs('admin.hrd*')],
-
-            // Monitoring pekerjaan
             ['Monitoring Pekerjaan', 'work', route('admin.pekerjaan'), request()->routeIs('admin.pekerjaan*')],
-
-            // Menu yang akan dikembangkan berikutnya
-            ['Program Magang', 'school', null, false],
+            ['Program Magang', 'school', route('admin.magang'), request()->routeIs('admin.magang*')],
             ['Monitoring Pelamar', 'groups', null, false],
-
             ['Laporan', 'analytics', null, false],
             ['Profil Saya', 'person', route('profil'), request()->routeIs('profil')],
         ],
@@ -297,7 +310,6 @@
     </div>
 </header>
 
-
 @if($isAdmin)
 
     {{-- OVERLAY MOBILE --}}
@@ -310,7 +322,7 @@
     >
 
         {{-- BRAND SIDEBAR --}}
-        <div class="admin-sidebar-brand relative flex items-center justify-between gap-2 px-2 py-3 mb-5 overflow-hidden">
+        <div class="admin-sidebar-brand relative flex items-center justify-between gap-2 px-1 py-3 mb-5">
 
             <div class="admin-wave -top-24 -left-20"></div>
 
@@ -323,12 +335,12 @@
                 </span>
             </div>
 
-            <span class="material-symbols-outlined text-[#BBDDF8] text-2xl">
+            <span class="material-symbols-outlined text-[#BBDDF8] text-2xl flex-shrink-0">
                 dashboard_customize
             </span>
         </div>
 
-        <p class="admin-sidebar-heading px-3 pb-3 text-[10px] font-bold uppercase tracking-[2px] text-blue-200">
+        <p class="admin-sidebar-heading px-2 pb-3 text-[10px] font-bold uppercase tracking-[1.5px] text-blue-200">
             Menu Utama
         </p>
 
@@ -404,7 +416,6 @@
 
     </aside>
 
-
     {{-- KONTEN ADMIN --}}
     <div id="admin-content" class="pt-16 min-h-screen">
 
@@ -479,7 +490,6 @@
     </main>
 
 @endif
-
 
 {{-- JAVASCRIPT SIDEBAR ADMIN --}}
 @if($isAdmin)

@@ -114,6 +114,35 @@ Route::middleware(['auth', EnsureRole::class . ':admin'])->group(function () {
     Route::get('/admin/monitoring-pekerjaan/{lowongan}', [AdminController::class, 'detailPekerjaan'])
         ->whereNumber('lowongan')
         ->name('admin.pekerjaan.detail');
+
+    // =====================================================
+    // PROGRAM MAGANG
+    // =====================================================
+
+    Route::get('/admin/program-magang', [AdminController::class, 'monitoringMagang'])
+        ->name('admin.magang');
+
+    Route::get('/admin/program-magang/tambah', [AdminController::class, 'tambahMagang'])
+        ->name('admin.magang.create');
+
+    Route::post('/admin/program-magang', [AdminController::class, 'simpanMagang'])
+        ->name('admin.magang.store');
+
+    Route::get('/admin/program-magang/{lowongan}/edit', [AdminController::class, 'editMagang'])
+        ->whereNumber('lowongan')
+        ->name('admin.magang.edit');
+
+    Route::put('/admin/program-magang/{lowongan}', [AdminController::class, 'updateMagang'])
+        ->whereNumber('lowongan')
+        ->name('admin.magang.update');
+
+    Route::patch('/admin/program-magang/{lowongan}/status', [AdminController::class, 'ubahStatusMagang'])
+        ->whereNumber('lowongan')
+        ->name('admin.magang.toggle');
+
+    Route::delete('/admin/program-magang/{lowongan}', [AdminController::class, 'hapusMagang'])
+        ->whereNumber('lowongan')
+        ->name('admin.magang.destroy');
 });
 
 require __DIR__.'/auth.php';

@@ -4,7 +4,7 @@
 
 @push('head')
 <style>
-    /* PLAYFUL 3D DASHBOARD */
+    /* PLAYFUL DASHBOARD */
     .play-card {
         position: relative;
         isolation: isolate;
@@ -12,28 +12,22 @@
             transform .28s cubic-bezier(.2,.8,.2,1),
             box-shadow .28s ease,
             border-color .28s ease;
-        transform:
-            translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - var(--lift, 0px)), 0)
-            scale(var(--scale, 1));
-        will-change: transform;
     }
 
     .play-card:hover {
-        --lift: 8px;
-        --scale: 1.025;
+        transform: translateY(-5px);
         box-shadow: 0 18px 35px rgba(20, 45, 78, .14);
     }
 
     .play-button {
-        transition: transform .25s cubic-bezier(.2,.8,.2,1),
-                    box-shadow .25s ease,
-                    background .25s ease;
-        transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0)
-                   scale(var(--scale, 1));
+        transition:
+            transform .25s cubic-bezier(.2,.8,.2,1),
+            box-shadow .25s ease,
+            background .25s ease;
     }
 
     .play-button:hover {
-        --scale: 1.06;
+        transform: translateY(-2px);
         box-shadow: 0 10px 22px rgba(20, 45, 78, .22);
     }
 
@@ -56,8 +50,13 @@
     }
 
     @keyframes floaty {
-        0%, 100% { transform: translateY(0) rotate(0); }
-        50% { transform: translateY(-13px) rotate(5deg); }
+        0%, 100% {
+            transform: translateY(0) rotate(0);
+        }
+
+        50% {
+            transform: translateY(-13px) rotate(5deg);
+        }
     }
 
     .progress-fill {
@@ -66,12 +65,17 @@
     }
 
     @keyframes grow-bar {
-        from { transform: scaleX(0); }
-        to { transform: scaleX(1); }
+        from {
+            transform: scaleX(0);
+        }
+
+        to {
+            transform: scaleX(1);
+        }
     }
 
     .table-row {
-        transition: background .2s ease, transform .2s ease;
+        transition: background .2s ease;
     }
 
     .table-row:hover {
@@ -87,8 +91,12 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .play-card, .play-button, .icon-pop, .hero-decoration,
-        .progress-fill, .table-row {
+        .play-card,
+        .play-button,
+        .icon-pop,
+        .hero-decoration,
+        .progress-fill,
+        .table-row {
             animation: none !important;
             transition: none !important;
         }
@@ -110,18 +118,18 @@
     $persenPelamar = round(($jumlahPelamar / $totalPengguna) * 100);
 @endphp
 
-<div class="space-y-7">
+<div class="w-full min-w-0 space-y-7">
 
     {{-- HEADER HALAMAN --}}
-    <section class="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
-        <div>
+    <section class="flex flex-col xl:flex-row xl:items-center justify-between gap-5 min-w-0">
+        <div class="min-w-0">
             <div class="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-3 py-1.5 rounded-full text-[11px] font-extrabold tracking-widest uppercase mb-3">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 Administration Center
             </div>
 
             <h1 class="text-3xl md:text-4xl font-extrabold text-primary tracking-tight">
-                Halo, Administrator! <span class="inline-block">✦</span>
+                Halo, Administrator!
             </h1>
 
             <p class="text-sm text-on-surface-variant mt-2 max-w-xl">
@@ -131,7 +139,7 @@
         </div>
 
         <a href="{{ route('admin.akun') }}"
-           class="play-button inline-flex items-center justify-center gap-2 bg-[#142D4E] text-white px-5 py-3.5 rounded-2xl text-sm font-bold shadow-lg shadow-blue-950/15">
+           class="play-button inline-flex items-center justify-center gap-2 bg-[#142D4E] text-white px-5 py-3.5 rounded-2xl text-sm font-bold shadow-lg shadow-blue-950/15 shrink-0">
             <span class="material-symbols-outlined icon-pop">manage_accounts</span>
             Buka Pengelolaan Akun
             <span class="material-symbols-outlined text-base">arrow_forward</span>
@@ -140,7 +148,7 @@
 
 
     {{-- HERO PANEL --}}
-    <section class="relative overflow-hidden rounded-[30px] bg-[#142D4E] text-white p-6 md:p-9 shadow-xl shadow-blue-950/10">
+    <section class="relative min-w-0 overflow-hidden rounded-[30px] bg-[#142D4E] text-white p-6 md:p-9 shadow-xl shadow-blue-950/10">
 
         <div class="absolute inset-0 overflow-hidden">
             <div class="soft-wave w-80 h-80 -right-20 -top-36"></div>
@@ -150,9 +158,9 @@
             <div class="absolute -left-20 -bottom-36 w-80 h-80 rounded-full bg-blue-400/10 blur-3xl"></div>
         </div>
 
-        <div class="relative z-10 grid lg:grid-cols-[1fr_1.05fr] gap-9 items-center">
+        <div class="relative z-10 grid xl:grid-cols-[1fr_1.05fr] gap-9 items-center min-w-0">
 
-            <div class="max-w-lg">
+            <div class="max-w-lg min-w-0">
                 <div class="inline-flex items-center gap-2 text-blue-200 text-[11px] font-extrabold tracking-[.2em] uppercase">
                     <span class="w-7 h-[2px] bg-blue-300 rounded-full"></span>
                     PT Equityworld Futures
@@ -190,7 +198,7 @@
 
 
             {{-- STATISTIK --}}
-            <div class="grid grid-cols-2 gap-3 md:gap-4">
+            <div class="grid grid-cols-2 gap-3 md:gap-4 min-w-0">
 
                 <div class="play-card bg-white/[.11] border border-white/15 backdrop-blur-sm rounded-[22px] p-5">
                     <div class="flex items-center justify-between">
@@ -231,10 +239,10 @@
 
 
     {{-- DISTRIBUSI DAN QUICK ACCESS --}}
-    <section class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+    <section class="grid grid-cols-1 xl:grid-cols-5 gap-5 min-w-0">
 
         {{-- DISTRIBUSI AKUN --}}
-        <div class="play-card lg:col-span-3 bg-white border border-[#E3EAF4] rounded-[26px] p-6 md:p-7 shadow-sm">
+        <div class="play-card xl:col-span-3 min-w-0 bg-white border border-[#E3EAF4] rounded-[26px] p-6 md:p-7 shadow-sm">
 
             <div class="flex items-start justify-between gap-3 mb-8">
                 <div>
@@ -249,7 +257,7 @@
                     </p>
                 </div>
 
-                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 grid place-items-center">
+                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 grid place-items-center shrink-0">
                     <span class="material-symbols-outlined icon-pop text-2xl">donut_large</span>
                 </div>
             </div>
@@ -258,12 +266,12 @@
 
                 {{-- ADMIN --}}
                 <div>
-                    <div class="flex justify-between items-center mb-2.5">
+                    <div class="flex justify-between items-center mb-2.5 gap-2">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-3 h-3 rounded-full bg-[#19395F]"></span>
+                            <span class="w-3 h-3 rounded-full bg-[#19395F] shrink-0"></span>
                             <span class="text-sm font-bold text-primary">Administrator</span>
                         </div>
-                        <span class="text-sm font-extrabold text-primary">
+                        <span class="text-sm font-extrabold text-primary shrink-0">
                             {{ $jumlahAdmin }}
                             <span class="text-xs font-medium text-gray-400">({{ $persenAdmin }}%)</span>
                         </span>
@@ -276,12 +284,12 @@
 
                 {{-- HRD --}}
                 <div>
-                    <div class="flex justify-between items-center mb-2.5">
+                    <div class="flex justify-between items-center mb-2.5 gap-2">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-3 h-3 rounded-full bg-violet-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-violet-500 shrink-0"></span>
                             <span class="text-sm font-bold text-primary">HRD / Recruiter</span>
                         </div>
-                        <span class="text-sm font-extrabold text-primary">
+                        <span class="text-sm font-extrabold text-primary shrink-0">
                             {{ $jumlahHrd }}
                             <span class="text-xs font-medium text-gray-400">({{ $persenHrd }}%)</span>
                         </span>
@@ -294,12 +302,12 @@
 
                 {{-- PELAMAR --}}
                 <div>
-                    <div class="flex justify-between items-center mb-2.5">
+                    <div class="flex justify-between items-center mb-2.5 gap-2">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
                             <span class="text-sm font-bold text-primary">Pelamar</span>
                         </div>
-                        <span class="text-sm font-extrabold text-primary">
+                        <span class="text-sm font-extrabold text-primary shrink-0">
                             {{ $jumlahPelamar }}
                             <span class="text-xs font-medium text-gray-400">({{ $persenPelamar }}%)</span>
                         </span>
@@ -312,7 +320,7 @@
 
             </div>
 
-            <div class="mt-8 pt-5 border-t border-[#EAF0F7] flex justify-between items-center">
+            <div class="mt-8 pt-5 border-t border-[#EAF0F7] flex justify-between items-center gap-2">
                 <span class="text-xs text-on-surface-variant">Total seluruh akun</span>
                 <span class="font-extrabold text-primary text-sm">{{ $totalAkun }} akun</span>
             </div>
@@ -320,7 +328,7 @@
 
 
         {{-- QUICK ACCESS --}}
-        <div class="lg:col-span-2 relative overflow-hidden bg-[#EAF2FC] rounded-[26px] p-6 md:p-7">
+        <div class="play-card xl:col-span-2 relative min-w-0 overflow-hidden bg-[#EAF2FC] rounded-[26px] p-6 md:p-7">
 
             <div class="absolute -right-12 -top-12 w-36 h-36 rounded-full bg-white/60"></div>
 
@@ -358,7 +366,7 @@
                         <div class="text-sm font-extrabold text-primary">Role & Hak Akses</div>
                         <div class="text-[11px] text-on-surface-variant mt-1">Pengaturan kewenangan pengguna</div>
                     </div>
-                    <span class="text-[10px] font-bold bg-violet-100 text-violet-700 px-2.5 py-1 rounded-full">Segera</span>
+                    <span class="text-[10px] font-bold bg-violet-100 text-violet-700 px-2.5 py-1 rounded-full shrink-0">Segera</span>
                 </div>
 
             </div>
@@ -372,7 +380,7 @@
 
 
     {{-- AKUN TERBARU --}}
-    <section class="play-card bg-white rounded-[26px] border border-[#E3EAF4] shadow-sm overflow-hidden">
+    <section class="play-card min-w-0 bg-white rounded-[26px] border border-[#E3EAF4] shadow-sm overflow-hidden">
 
         <div class="p-6 md:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -388,7 +396,7 @@
             </div>
 
             <a href="{{ route('admin.akun') }}"
-               class="play-button inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#142D4E] text-white text-xs font-bold shadow-md">
+               class="play-button inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#142D4E] text-white text-xs font-bold shadow-md shrink-0">
                 Lihat Semua Akun
                 <span class="material-symbols-outlined text-base icon-pop">arrow_forward</span>
             </a>
@@ -482,54 +490,6 @@
 
 @push('scripts')
 <script>
-    // Efek responsif ketika kursor mendekati kartu dan tombol.
-    (() => {
-        const elements = document.querySelectorAll('.play-card, .play-button');
-        const isTouch = window.matchMedia('(hover: none)').matches;
-
-        if (isTouch) return;
-
-        document.addEventListener('mousemove', (event) => {
-            elements.forEach((element) => {
-                const rect = element.getBoundingClientRect();
-
-                const centerX = rect.left + rect.width / 2;
-                const centerY = rect.top + rect.height / 2;
-
-                const distanceX = event.clientX - centerX;
-                const distanceY = event.clientY - centerY;
-
-                const distance = Math.sqrt(
-                    distanceX * distanceX + distanceY * distanceY
-                );
-
-                const radius = 170;
-
-                if (distance < radius) {
-                    const strength = (1 - distance / radius) * 3;
-
-                    element.style.setProperty(
-                        '--mag-x',
-                        `${(distanceX / radius) * strength}px`
-                    );
-
-                    element.style.setProperty(
-                        '--mag-y',
-                        `${(distanceY / radius) * strength}px`
-                    );
-                } else {
-                    element.style.setProperty('--mag-x', '0px');
-                    element.style.setProperty('--mag-y', '0px');
-                }
-            });
-        });
-
-        document.addEventListener('mouseleave', () => {
-            elements.forEach((element) => {
-                element.style.setProperty('--mag-x', '0px');
-                element.style.setProperty('--mag-y', '0px');
-            });
-        });
-    })();
+    // Interaksi kartu dan tombol menggunakan efek hover CSS.
 </script>
 @endpush

@@ -203,7 +203,6 @@ class AdminController extends Controller
     // MONITORING PEKERJAAN
     // =====================================================
 
-    // Menampilkan daftar pekerjaan
     public function monitoringPekerjaan(Request $request)
     {
         $query = Lowongan::where('kategori', 'karier')
@@ -289,7 +288,6 @@ class AdminController extends Controller
         return view('dasbor.admin.pekerjaan.create');
     }
 
-    // Menyimpan pekerjaan baru
     public function simpanPekerjaan(Request $request)
     {
         $validated = $request->validate([
@@ -329,7 +327,6 @@ class AdminController extends Controller
         ]);
     }
 
-    // Memperbarui pekerjaan
     public function updatePekerjaan(Request $request, $lowongan)
     {
         $pekerjaan = Lowongan::where('kategori', 'karier')
@@ -390,7 +387,6 @@ class AdminController extends Controller
         $pekerjaan = Lowongan::where('kategori', 'karier')
             ->findOrFail($lowongan);
 
-        // Menjaga riwayat lamaran agar tidak ikut terhapus
         if ($pekerjaan->lamaran()->exists()) {
             return redirect()
                 ->route('admin.pekerjaan')
@@ -434,5 +430,172 @@ class AdminController extends Controller
         return view('dasbor.admin.pekerjaan.detail', [
             'pekerjaan' => $pekerjaan,
         ]);
+    }
+
+    // =====================================================
+    // PROGRAM MAGANG
+    // =====================================================
+
+    // Menampilkan daftar program magang
+    public function monitoringMagang(Request $request)
+    {
+        $query = Lowongan::where('kategori', 'magang')
+            ->withCount([
+                'lamaran',
+                'lamaran as pelamar_dalam_proses_count' => function ($q) {
+                    $q->whereIn('status', [
+                        'menunggu',
+                        'ditinjau',
+                        'lolos_administrasi',
+                        'tahap_seleksi',
+                    ]);
+                },
+                'lamaran as pelamar_diterima_count' => function ($q) {
+                    $q->where('status', 'diterima');
+                },
+                'lamaran as pelamar_ditolak_count' => function ($q) {
+                    $q->where('status', 'tidak_lolos');
+                },
+            ]);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                    ->orWhere('kode_ref', 'like', "%{$search}%")
+                    ->orWhere('departemen', 'like', "%{$search}%");
+            });
+        }
+
+        if (in_array($request->status, ['buka', 'tutup'])) {
+            $query->where('status', $request->status);
+        }
+
+        $magang = $query->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('dasbor.admin.magang.index', [
+            'magang' => $magang,
+            'totalMagang' => Lowongan::where('kategori', 'magang')->count(),
+            'magangBuka' => Lowongan::where('kategori', 'magang')
+                ->where('status', 'buka')->count(),
+            'magangTutup' => Lowongan::where('kategori', 'magang')
+                ->where('status', 'tutup')->count(),
+            'totalPelamar' => Lamaran::whereHas('lowongan', function ($q) {
+                $q->where('kategori', 'magang');
+            })->count(),
+            'search' => $request->search,
+            'statusAktif' => $request->status,
+        ]);
+    }
+
+    // Menampilkan form tambah program magang
+    public function tambahMagang()
+    {
+        return view('dasbor.admin.magang.create');
+    }
+
+    // Menyimpan program magang baru
+    public function simpanMagang(Request $request)
+    {
+        $validated = $request->validate([
+            'kode_ref' => ['required', 'string', 'max:30', 'unique:lowongan,kode_ref'],
+            'judul' => ['required', 'string', 'max:150'],
+            'departemen' => ['nullable', 'string', 'max:100'],
+            'deskripsi' => ['nullable', 'string'],
+            'tanggung_jawab' => ['nullable', 'string'],
+            'kualifikasi' => ['nullable', 'string'],
+            'benefit' => ['nullable', 'string'],
+            'batas_lamaran' => ['required', 'date'],
+            'status' => ['required', Rule::in(['buka', 'tutup'])],
+        ]);
+
+        $validated['kategori'] = 'magang';
+        $validated['tipe'] = 'Magang';
+
+        Lowongan::create($validated);
+
+        return redirect()
+            ->route('admin.magang')
+            ->with('success', 'Program magang berhasil ditambahkan.');
+    }
+
+    // Menampilkan form edit program magang
+    public function editMagang($lowongan)
+    {
+        $magang = Lowongan::where('kategori', 'magang')
+            ->findOrFail($lowongan);
+
+        return view('dasbor.admin.magang.edit', [
+            'magang' => $magang,
+        ]);
+    }
+
+    // Memperbarui program magang
+    public function updateMagang(Request $request, $lowongan)
+    {
+        $magang = Lowongan::where('kategori', 'magang')
+            ->findOrFail($lowongan);
+
+        $validated = $request->validate([
+            'kode_ref' => [
+                'required',
+                'string',
+                'max:30',
+                Rule::unique('lowongan', 'kode_ref')->ignore($magang->id),
+            ],
+            'judul' => ['required', 'string', 'max:150'],
+            'departemen' => ['nullable', 'string', 'max:100'],
+            'deskripsi' => ['nullable', 'string'],
+            'tanggung_jawab' => ['nullable', 'string'],
+            'kualifikasi' => ['nullable', 'string'],
+            'benefit' => ['nullable', 'string'],
+            'batas_lamaran' => ['required', 'date'],
+            'status' => ['required', Rule::in(['buka', 'tutup'])],
+        ]);
+
+        $magang->update($validated);
+
+        return redirect()
+            ->route('admin.magang')
+            ->with('success', 'Program magang berhasil diperbarui.');
+    }
+
+    // Mengubah status program magang
+    public function ubahStatusMagang($lowongan)
+    {
+        $magang = Lowongan::where('kategori', 'magang')
+            ->findOrFail($lowongan);
+
+        $magang->status = $magang->status === 'buka'
+            ? 'tutup'
+            : 'buka';
+
+        $magang->save();
+
+        return redirect()
+            ->route('admin.magang')
+            ->with('success', 'Status program magang berhasil diubah.');
+    }
+
+    // Menghapus program magang
+    public function hapusMagang($lowongan)
+    {
+        $magang = Lowongan::where('kategori', 'magang')
+            ->findOrFail($lowongan);
+
+        if ($magang->lamaran()->exists()) {
+            return redirect()
+                ->route('admin.magang')
+                ->with('error', 'Program tidak dapat dihapus karena sudah memiliki pendaftar. Silakan tutup program sebagai alternatif.');
+        }
+
+        $magang->delete();
+
+        return redirect()
+            ->route('admin.magang')
+            ->with('success', 'Program magang berhasil dihapus.');
     }
 }

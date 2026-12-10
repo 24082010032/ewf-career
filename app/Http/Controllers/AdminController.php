@@ -67,6 +67,134 @@ class AdminController extends Controller
         ]);
     }
 
+    // Menampilkan form edit akun
+    public function editAkun(User $user)
+    {
+        return view('dasbor.admin.akun.edit', [
+            'akun' => $user,
+        ]);
+    }
+
+    // Memperbarui data akun
+    public function updateAkun(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'role' => ['required', Rule::in(['admin', 'hrd', 'pelamar'])],
+            'password' => ['nullable', 'confirmed', Password::defaults()],
+        ]);
+
+        // Akun yang sedang digunakan tidak boleh kehilangan role admin
+        if ($user->id === auth()->id() && $validated['role'] !== 'admin') {
+            return back()
+                ->withInput()
+                ->with('error', 'Role akun yang sedang digunakan tidak dapat diubah.');
+        }
+
+        // Admin terakhir tidak boleh kehilangan role admin
+        if ($user->role === 'admin' && $validated['role'] !== 'admin') {
+            $jumlahAdmin = User::where('role', 'admin')->count();
+
+            if ($jumlahAdmin <= 1) {
+                return back()
+                    ->withInput()
+                    ->with('error', 'Admin terakhir tidak dapat diubah rolenya.');
+            }
+        }
+
+        $user->name = $validated['name'];
+        $user->email = strtolower($validated['email']);
+        $user->role = $validated['role'];
+
+        if (!empty($validated['password'])) {
+            $user->password = $validated['password'];
+        }
+
+        $user->save();
+
+        return redirect()
+            ->route('admin.akun')
+            ->with('success', 'Data akun berhasil diperbarui.');
+    }
+
+    // Mengubah status akun
+    public function ubahStatusAkun(User $user)
+    {
+        if ($user->id === auth()->id()) {
+            return back()->with(
+                'error',
+                'Kamu tidak dapat menonaktifkan akun sendiri.'
+            );
+        }
+
+        // Mencegah semua admin kehilangan akses
+        if ($user->role === 'admin' && $user->is_active) {
+            $adminAktif = User::where('role', 'admin')
+                ->where('is_active', true)
+                ->count();
+
+            if ($adminAktif <= 1) {
+                return back()->with(
+                    'error',
+                    'Admin aktif terakhir tidak dapat dinonaktifkan.'
+                );
+            }
+        }
+
+        $user->is_active = !$user->is_active;
+        $user->save();
+
+        return redirect()
+            ->route('admin.akun')
+            ->with('success', 'Status akun berhasil diperbarui.');
+    }
+
+    // Menghapus akun
+    public function hapusAkun(User $user)
+    {
+        if ($user->id === auth()->id()) {
+            return back()->with(
+                'error',
+                'Kamu tidak dapat menghapus akun sendiri.'
+            );
+        }
+
+        // Mencegah admin terakhir terhapus
+        if (
+            $user->role === 'admin' &&
+            User::where('role', 'admin')->count() <= 1
+        ) {
+            return back()->with(
+                'error',
+                'Admin terakhir tidak dapat dihapus.'
+            );
+        }
+
+        // Memeriksa apakah akun masih memiliki data terkait
+        if (
+            $user->lamaran()->exists() ||
+            $user->notifikasi()->exists() ||
+            $user->profil()->exists()
+        ) {
+            return back()->with(
+                'error',
+                'Akun tidak dapat dihapus karena masih memiliki data terkait. Nonaktifkan akun sebagai alternatif.'
+            );
+        }
+
+        $user->delete();
+
+        return redirect()
+            ->route('admin.akun')
+            ->with('success', 'Akun berhasil dihapus.');
+    }
+
     // =====================================================
     // KELOLA HRD
     // =====================================================
@@ -597,5 +725,70 @@ class AdminController extends Controller
         return redirect()
             ->route('admin.magang')
             ->with('success', 'Program magang berhasil dihapus.');
+    }
+
+    // =====================================================
+    // MONITORING PELAMAR
+    // =====================================================
+
+    public function monitoringPelamar(Request $request)
+    {
+        $query = Lamaran::with([
+            'user',
+            'lowongan',
+        ]);
+
+        // Pencarian nomor registrasi, nama, email, atau posisi
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('no_registrasi', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($user) use ($search) {
+                        $user->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('lowongan', function ($lowongan) use ($search) {
+                        $lowongan->where('judul', 'like', "%{$search}%")
+                            ->orWhere('kode_ref', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Filter kategori karier atau magang
+        if (in_array($request->kategori, ['karier', 'magang'])) {
+            $query->whereHas('lowongan', function ($q) use ($request) {
+                $q->where('kategori', $request->kategori);
+            });
+        }
+
+        // Filter status lamaran
+        if (
+            $request->filled('status') &&
+            array_key_exists($request->status, Lamaran::STATUS)
+        ) {
+            $query->where('status', $request->status);
+        }
+
+        $pelamar = $query->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('dasbor.admin.pelamar.index', [
+            'pelamar' => $pelamar,
+            'totalPelamar' => Lamaran::count(),
+            'totalMenunggu' => Lamaran::where('status', 'menunggu')->count(),
+            'totalDiproses' => Lamaran::whereIn('status', [
+                'ditinjau',
+                'lolos_administrasi',
+                'tahap_seleksi',
+            ])->count(),
+            'totalDiterima' => Lamaran::where('status', 'diterima')->count(),
+            'totalDitolak' => Lamaran::where('status', 'tidak_lolos')->count(),
+            'search' => $request->search,
+            'kategoriAktif' => $request->kategori,
+            'statusAktif' => $request->status,
+            'daftarStatus' => Lamaran::STATUS,
+        ]);
     }
 }

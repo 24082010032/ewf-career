@@ -245,7 +245,7 @@
             ['Kelola HRD', 'badge', route('admin.hrd'), request()->routeIs('admin.hrd*')],
             ['Monitoring Pekerjaan', 'work', route('admin.pekerjaan'), request()->routeIs('admin.pekerjaan*')],
             ['Program Magang', 'school', route('admin.magang'), request()->routeIs('admin.magang*')],
-            ['Monitoring Pelamar', 'groups', null, false],
+            ['Monitoring Pelamar', 'groups', route('admin.pelamar'), request()->routeIs('admin.pelamar*')],
             ['Laporan', 'analytics', null, false],
             ['Profil Saya', 'person', route('profil'), request()->routeIs('profil')],
         ],

@@ -58,7 +58,24 @@ Route::middleware(['auth', EnsureRole::class . ':admin'])->group(function () {
     Route::get('/admin', [AdminController::class, 'dasbor'])->name('admin.dasbor');
 
     // Kelola seluruh akun
-    Route::get('/admin/kelola-akun', [AdminController::class, 'kelolaAkun'])->name('admin.akun');
+    Route::get('/admin/kelola-akun', [AdminController::class, 'kelolaAkun'])
+        ->name('admin.akun');
+
+    Route::get('/admin/kelola-akun/{user}/edit', [AdminController::class, 'editAkun'])
+        ->whereNumber('user')
+        ->name('admin.akun.edit');
+
+    Route::put('/admin/kelola-akun/{user}', [AdminController::class, 'updateAkun'])
+        ->whereNumber('user')
+        ->name('admin.akun.update');
+
+    Route::patch('/admin/kelola-akun/{user}/status', [AdminController::class, 'ubahStatusAkun'])
+        ->whereNumber('user')
+        ->name('admin.akun.toggle');
+
+    Route::delete('/admin/kelola-akun/{user}', [AdminController::class, 'hapusAkun'])
+        ->whereNumber('user')
+        ->name('admin.akun.destroy');
 
     // Kelola HRD
     Route::get('/admin/kelola-hrd', [AdminController::class, 'kelolaHrd'])->name('admin.hrd');
@@ -143,6 +160,13 @@ Route::middleware(['auth', EnsureRole::class . ':admin'])->group(function () {
     Route::delete('/admin/program-magang/{lowongan}', [AdminController::class, 'hapusMagang'])
         ->whereNumber('lowongan')
         ->name('admin.magang.destroy');
+
+    // =====================================================
+    // MONITORING PELAMAR
+    // =====================================================
+
+    Route::get('/admin/monitoring-pelamar', [AdminController::class, 'monitoringPelamar'])
+        ->name('admin.pelamar');
 });
 
 require __DIR__.'/auth.php';

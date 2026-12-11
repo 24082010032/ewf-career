@@ -174,7 +174,7 @@
                 ['Wawancara HR & User', 'Diskusi dengan HR dan pimpinan divisi terkait kesiapan kerja.'],
                 ['Penawaran & Masuk', 'Pemberian penawaran resmi disusul orientasi kerja.'],
             ] as $i => [$judul, $isi])
-                <div class="reveal p-5 rounded-2xl bg-white shadow-sm" style="transition-delay: {{ $i * 80 }}ms">
+                <div class="reveal p-5 rounded-2xl bg-white shadow-sm" data-delay="{{ $i * 80 }}">
                     <div class="flex items-center gap-3 mb-3">
                         <span class="w-8 h-8 rounded-full {{ $i === 4 ? 'bg-tertiary-fixed text-primary' : 'bg-primary text-tertiary-fixed' }} grid place-items-center font-bold text-sm">{{ $i + 1 }}</span>
                         <span class="text-xs text-secondary font-semibold uppercase">Langkah 0{{ $i + 1 }}</span>
@@ -187,37 +187,67 @@
     </div>
 </section>
 
-{{-- FAQ --}}
+{{-- FAQ (dua kolom: judul di kiri, daftar pertanyaan di kanan) --}}
 <section id="faq" class="py-16 scroll-mt-20">
-    <div class="max-w-3xl mx-auto px-6">
-        <div class="text-center mb-10 reveal">
-            <span class="text-xs uppercase tracking-wider font-semibold text-secondary">Pusat Informasi</span>
-            <h2 class="text-3xl font-extrabold text-primary mt-2">Pertanyaan yang Sering Diajukan</h2>
+    <div class="max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-10 items-start">
+
+        {{-- Kiri: judul + ilustrasi (rata tengah) --}}
+        <div class="lg:col-span-5 reveal text-center">
+            <span class="text-sm font-semibold text-secondary">Pusat Informasi</span>
+            <h2 class="text-3xl font-extrabold text-primary mt-1">Pertanyaan yang Sering Diajukan</h2>
+            <p class="text-on-surface-variant mt-2">Temukan jawaban atas pertanyaan seputar rekrutmen dan program kami.</p>
+
+            {{-- Ilustrasi dua gelembung chat --}}
+            <div class="hidden lg:flex justify-center mt-8" aria-hidden="true">
+                <svg class="w-48 h-36" viewBox="0 0 200 150" fill="none">
+                    <path d="M92 8 H172 A18 18 0 0 1 190 26 V74 A18 18 0 0 1 172 92 H168 L176 112 L150 92 H92 A18 18 0 0 1 74 74 V26 A18 18 0 0 1 92 8Z" fill="#b0c8f1" opacity=".6"/>
+                    <path d="M28 38 H108 A18 18 0 0 1 126 56 V104 A18 18 0 0 1 108 122 H64 L36 144 L40 122 H28 A18 18 0 0 1 10 104 V56 A18 18 0 0 1 28 38Z" fill="#ffffff" stroke="#b0c8f1" stroke-width="2"/>
+                    <text x="68" y="105" text-anchor="middle" font-size="56" font-weight="800" fill="#001835" font-family="Inter, sans-serif">?</text>
+                </svg>
+            </div>
         </div>
-        <div class="space-y-3">
-            @foreach ([
-                ['Apakah ada biaya pendaftaran atau tes dalam rekrutmen?', 'Seluruh rangkaian rekrutmen tidak dipungut biaya apa pun. Waspadai pihak yang meminta uang atas nama perusahaan.'],
-                ['Dokumen apa saja yang diperlukan untuk melamar?', 'Siapkan CV terbaru, ijazah dan transkrip nilai pendidikan terakhir (format PDF, maksimal 5 MB per file), serta sertifikat pendukung jika ada.'],
-                ['Bagaimana syarat Program Magang Mahasiswa?', 'Terbuka bagi mahasiswa aktif dari semua jurusan, memiliki surat pengantar dari kampus, dan bersedia mengikuti magang selama 3-6 bulan.'],
-                ['Bolehkah melamar lebih dari satu posisi?', 'Boleh, namun disarankan memilih posisi yang paling sesuai dengan latar belakang dan tujuan kariermu.'],
-            ] as [$tanya, $jawab])
-                <details class="reveal group rounded-2xl bg-white open:bg-surface-container-low shadow-sm transition-colors">
-                    <summary class="p-5 flex items-center justify-between gap-4 cursor-pointer font-semibold text-primary">
-                        <span>{{ $tanya }}</span>
-                        <span class="material-symbols-outlined faq-icon text-on-surface-variant transition-transform">expand_more</span>
-                    </summary>
-                    <div class="px-5 pb-5 text-sm text-on-surface-variant leading-relaxed">{{ $jawab }}</div>
-                </details>
-            @endforeach
+
+        {{-- Kanan: daftar pertanyaan --}}
+        <div class="lg:col-span-7">
+            <div class="space-y-2">
+                @foreach ([
+                    ['Apakah ada biaya pendaftaran atau tes dalam rekrutmen?', 'Seluruh rangkaian rekrutmen tidak dipungut biaya apa pun. Waspadai pihak yang meminta uang atas nama perusahaan.'],
+                    ['Dokumen apa saja yang diperlukan untuk melamar?', 'Siapkan CV terbaru, ijazah dan transkrip nilai pendidikan terakhir (format PDF, maksimal 5 MB per file), serta sertifikat pendukung jika ada.'],
+                    ['Bagaimana syarat Program Magang Mahasiswa?', 'Terbuka bagi mahasiswa aktif dari semua jurusan, memiliki surat pengantar dari kampus, dan bersedia mengikuti magang selama 3-6 bulan.'],
+                    ['Bolehkah melamar lebih dari satu posisi?', 'Boleh, namun disarankan memilih posisi yang paling sesuai dengan latar belakang dan tujuan kariermu.'],
+                ] as [$tanya, $jawab])
+                    <details class="reveal group rounded-xl bg-white border border-surface-container open:bg-surface-container-low shadow-sm transition-colors">
+                        <summary class="px-5 py-3.5 flex items-center justify-between gap-4 cursor-pointer font-semibold text-primary">
+                            <span>{{ $tanya }}</span>
+                            <span class="material-symbols-outlined faq-icon text-primary transition-transform">expand_more</span>
+                        </summary>
+                        <div class="px-5 pb-4 text-sm text-on-surface-variant leading-relaxed">{{ $jawab }}</div>
+                    </details>
+                @endforeach
+            </div>
+
+            <p class="mt-5 text-center text-on-surface-variant">
+                Belum menemukan jawabannya?
+                <button type="button" data-kontak-buka class="inline-flex items-center gap-1 font-bold text-secondary hover:text-primary">
+                    Hubungi Kami. <span class="material-symbols-outlined text-[18px]">chat</span>
+                </button>
+            </p>
         </div>
+
     </div>
 </section>
 
 @include('partials.modal-lowongan')
+@include('partials.kontak-rekrutmen')
 @endsection
 
 @push('scripts')
 <script>
+    // Jeda muncul bertahap untuk kartu
+    document.querySelectorAll('[data-delay]').forEach(function (el) {
+        el.style.transitionDelay = el.getAttribute('data-delay') + 'ms';
+    });
+
     // Angka naik saat terlihat
     (function () {
         var els = document.querySelectorAll('[data-count]');

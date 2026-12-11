@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\DataLowongan;
 use App\Models\Cabang;
 use App\Models\Lowongan;
+use Illuminate\Http\Request;
 
 class BerandaController extends Controller
 {
@@ -13,10 +14,12 @@ class BerandaController extends Controller
     /**
      * Beranda publik (sebelum login): cuplikan informasi.
      */
-    public function publik()
+    public function publik(Request $request)
     {
-        if (auth()->check()) {
-            return redirect(auth()->user()->landingUrl());
+        $user = $request->user();
+
+        if ($user) {
+            return redirect($user->landingUrl());
         }
 
         return view('beranda', [

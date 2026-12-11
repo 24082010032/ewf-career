@@ -35,11 +35,14 @@
 
 <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] hidden px-5 py-3 rounded-xl bg-primary text-white text-sm font-semibold shadow-2xl"></div>
 
+{{-- Data lowongan untuk JavaScript (dibaca dari atribut, bukan ditulis di dalam script) --}}
+<div id="data-lowongan" class="hidden" data-json="{{ json_encode($dataJs) }}"></div>
+
 @push('scripts')
 <script>
-    const DATA_LOWONGAN = @json($dataJs);
-
     (function () {
+        var DATA_LOWONGAN = JSON.parse(document.getElementById('data-lowongan').getAttribute('data-json') || '[]');
+
         var modal = document.getElementById('modal');
         var toast = document.getElementById('toast'), tt = null;
         function pesan(teks) {

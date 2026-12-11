@@ -84,7 +84,7 @@
                 ['psychology', 'Pelatihan & Mentoring', 'Pembinaan dari praktisi untuk mengembangkan kompetensimu.'],
                 ['groups', 'Lingkungan Kolaboratif', 'Suasana kerja dinamis di gedung perkantoran modern.'],
             ] as $i => [$ikon, $judul, $isi])
-                <div class="reveal p-6 rounded-2xl bg-white shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all" style="transition-delay: {{ $i * 80 }}ms">
+                <div class="reveal p-6 rounded-2xl bg-white shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all" data-delay="{{ $i * 80 }}">
                     <div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary mb-4">
                         <span class="material-symbols-outlined text-[26px]">{{ $ikon }}</span>
                     </div>
@@ -101,13 +101,13 @@
     </div>
 </section>
 
-{{-- CUPLIKAN LOWONGAN --}}
+{{-- LOWONGAN TERBARU (lebar penuh) --}}
 <section class="py-16 bg-surface-container-low">
     <div class="max-w-6xl mx-auto px-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
             <div>
-                <span class="text-xs uppercase tracking-wider font-semibold text-secondary">Cuplikan Lowongan</span>
-                <h2 class="text-3xl font-extrabold text-primary mt-1">Posisi yang Sedang Dibuka</h2>
+                <span class="text-xs uppercase tracking-wider font-semibold text-secondary">Karier dan Magang</span>
+                <h2 class="text-3xl font-extrabold text-primary mt-1">Lowongan Terbaru</h2>
                 <p class="text-on-surface-variant mt-1">Masuk untuk melihat detail lengkap dan melamar.</p>
             </div>
             <a href="{{ route('lowongan') }}" class="inline-flex items-center gap-1.5 font-semibold text-secondary hover:text-primary">
@@ -115,28 +115,149 @@
             </a>
         </div>
 
-        <div class="grid md:grid-cols-3 gap-6">
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse ($cuplikan as $l)
                 @include('partials.kartu-lowongan', ['l' => $l])
             @empty
-                <div class="md:col-span-3 p-10 rounded-2xl bg-white text-center text-on-surface-variant">Belum ada lowongan yang dibuka saat ini.</div>
+                <div class="md:col-span-2 lg:col-span-3 p-10 rounded-2xl bg-white text-center text-on-surface-variant">Belum ada lowongan yang dibuka saat ini.</div>
             @endforelse
         </div>
     </div>
 </section>
 
-{{-- AJAKAN DAFTAR --}}
+{{-- PROGRAM MAGANG --}}
 <section class="py-16">
-    <div class="max-w-4xl mx-auto px-6 reveal">
-        <div class="rounded-3xl bg-primary text-white p-8 md:p-12 text-center shadow-xl relative overflow-hidden">
-            <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-tertiary-fixed/10 blur-3xl"></div>
-            <h2 class="relative text-3xl font-extrabold">Siap Memulai Langkah Kariermu?</h2>
-            <p class="relative text-primary-fixed-dim mt-3 max-w-xl mx-auto">Buat akun gratis untuk melihat detail lowongan, melamar posisi, dan memantau proses seleksimu.</p>
-            <div class="relative flex flex-wrap justify-center gap-3 mt-6">
-                <a href="{{ route('register') }}" class="px-8 py-3.5 rounded-lg bg-tertiary-fixed text-primary font-bold hover:bg-tertiary-fixed-dim hover:text-white transition-colors">Daftar Akun</a>
-                <a href="{{ route('login') }}" class="px-8 py-3.5 rounded-lg bg-white/10 font-semibold hover:bg-white/20 transition-colors">Masuk</a>
+    <div class="max-w-6xl mx-auto px-6">
+        <div class="reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-container via-primary to-primary text-white p-8 md:p-12 shadow-xl">
+            <div class="absolute right-0 inset-y-0 w-1/3 bg-tertiary-fixed/10 rounded-l-full blur-2xl pointer-events-none"></div>
+            <div class="relative grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-tertiary-fixed text-xs font-bold uppercase tracking-wide">
+                        <span class="material-symbols-outlined text-[18px]">school</span> Program Magang Mahasiswa
+                    </span>
+                    <h2 class="text-3xl font-extrabold">Persiapkan Diri Menjadi Calon Profesional Pasar Berjangka Sejak di Bangku Kuliah</h2>
+                    <p class="text-primary-fixed-dim leading-relaxed">Dirancang bagi mahasiswa aktif untuk mendalami industri berjangka di bawah bimbingan mentor.</p>
+                </div>
+                <div class="lg:col-span-4 flex">
+                    <a href="{{ route('magang') }}" class="w-full px-6 py-3.5 rounded-lg bg-tertiary-fixed text-primary hover:bg-tertiary-fixed-dim hover:text-white font-bold text-center shadow-md transition-colors">
+                        Lihat Program Magang
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 </section>
+
+{{-- ALUR SELEKSI --}}
+<section class="py-16 bg-surface-container-low">
+    <div class="max-w-6xl mx-auto px-6">
+        <div class="text-center mb-12 reveal">
+            <span class="text-xs uppercase tracking-wider font-semibold text-secondary">Transparansi Proses</span>
+            <h2 class="text-3xl font-extrabold text-primary mt-2">Tahapan Alur Seleksi</h2>
+        </div>
+        <div class="grid md:grid-cols-5 gap-4">
+            @foreach ([
+                ['Registrasi Akun', 'Buat akun pelamar, lengkapi profil, dan unggah CV terbaru.'],
+                ['Seleksi Dokumen', 'Tim rekrutmen memverifikasi dokumen dan kualifikasi posisi.'],
+                ['Asesmen Kompetensi', 'Tes online penalaran analitis dan wawasan dasar perdagangan berjangka.'],
+                ['Wawancara HR & User', 'Diskusi dengan HR dan pimpinan divisi terkait kesiapan kerja.'],
+                ['Penawaran & Masuk', 'Pemberian penawaran resmi disusul orientasi kerja.'],
+            ] as $i => [$judul, $isi])
+                <div class="reveal p-5 rounded-2xl bg-white shadow-sm" data-delay="{{ $i * 80 }}">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-8 h-8 rounded-full {{ $i === 4 ? 'bg-tertiary-fixed text-primary' : 'bg-primary text-tertiary-fixed' }} grid place-items-center font-bold text-sm">{{ $i + 1 }}</span>
+                        <span class="text-xs text-secondary font-semibold uppercase">Langkah 0{{ $i + 1 }}</span>
+                    </div>
+                    <h4 class="font-bold text-primary mb-1">{{ $judul }}</h4>
+                    <p class="text-sm text-on-surface-variant leading-relaxed">{{ $isi }}</p>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+{{-- FAQ (dua kolom: judul di kiri, daftar pertanyaan di kanan) --}}
+<section id="faq" class="py-16 scroll-mt-20">
+    <div class="max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-10 items-start">
+
+        {{-- Kiri: judul + ilustrasi (rata tengah) --}}
+        <div class="lg:col-span-5 reveal text-center">
+            <span class="text-sm font-semibold text-secondary">Pusat Informasi</span>
+            <h2 class="text-3xl font-extrabold text-primary mt-1">Pertanyaan yang Sering Diajukan</h2>
+            <p class="text-on-surface-variant mt-2">Temukan jawaban atas pertanyaan seputar rekrutmen dan program kami.</p>
+
+            {{-- Ilustrasi dua gelembung chat --}}
+            <div class="hidden lg:flex justify-center mt-8" aria-hidden="true">
+                <svg class="w-48 h-36" viewBox="0 0 200 150" fill="none">
+                    <path d="M92 8 H172 A18 18 0 0 1 190 26 V74 A18 18 0 0 1 172 92 H168 L176 112 L150 92 H92 A18 18 0 0 1 74 74 V26 A18 18 0 0 1 92 8Z" fill="#b0c8f1" opacity=".6"/>
+                    <path d="M28 38 H108 A18 18 0 0 1 126 56 V104 A18 18 0 0 1 108 122 H64 L36 144 L40 122 H28 A18 18 0 0 1 10 104 V56 A18 18 0 0 1 28 38Z" fill="#ffffff" stroke="#b0c8f1" stroke-width="2"/>
+                    <text x="68" y="105" text-anchor="middle" font-size="56" font-weight="800" fill="#001835" font-family="Inter, sans-serif">?</text>
+                </svg>
+            </div>
+        </div>
+
+        {{-- Kanan: daftar pertanyaan --}}
+        <div class="lg:col-span-7">
+            <div class="space-y-2">
+                @foreach ([
+                    ['Apakah ada biaya pendaftaran atau tes dalam rekrutmen?', 'Seluruh rangkaian rekrutmen tidak dipungut biaya apa pun. Waspadai pihak yang meminta uang atas nama perusahaan.'],
+                    ['Dokumen apa saja yang diperlukan untuk melamar?', 'Siapkan CV terbaru, ijazah dan transkrip nilai pendidikan terakhir (format PDF, maksimal 5 MB per file), serta sertifikat pendukung jika ada.'],
+                    ['Bagaimana syarat Program Magang Mahasiswa?', 'Terbuka bagi mahasiswa aktif dari semua jurusan, memiliki surat pengantar dari kampus, dan bersedia mengikuti magang selama 3-6 bulan.'],
+                    ['Bolehkah melamar lebih dari satu posisi?', 'Boleh, namun disarankan memilih posisi yang paling sesuai dengan latar belakang dan tujuan kariermu.'],
+                ] as [$tanya, $jawab])
+                    <details class="reveal group rounded-xl bg-white border border-surface-container open:bg-surface-container-low shadow-sm transition-colors">
+                        <summary class="px-5 py-3.5 flex items-center justify-between gap-4 cursor-pointer font-semibold text-primary">
+                            <span>{{ $tanya }}</span>
+                            <span class="material-symbols-outlined faq-icon text-primary transition-transform">expand_more</span>
+                        </summary>
+                        <div class="px-5 pb-4 text-sm text-on-surface-variant leading-relaxed">{{ $jawab }}</div>
+                    </details>
+                @endforeach
+            </div>
+
+            <p class="mt-5 text-center text-on-surface-variant">
+                Belum menemukan jawabannya?
+                <button type="button" data-kontak-buka class="inline-flex items-center gap-1 font-bold text-secondary hover:text-primary">
+                    Hubungi Kami. <span class="material-symbols-outlined text-[18px]">chat</span>
+                </button>
+            </p>
+        </div>
+
+    </div>
+</section>
+
+{{-- AJAKAN DAFTAR (memanjang, di bawah FAQ) --}}
+<section class="pb-8">
+    <div class="max-w-6xl mx-auto px-6 reveal">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-primary to-primary-container text-white p-8 md:p-10 shadow-xl">
+            <div class="absolute -left-10 -bottom-16 w-64 h-64 rounded-full bg-tertiary-fixed/10 blur-3xl pointer-events-none"></div>
+            <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="flex items-center gap-5">
+                    <span class="hidden sm:grid w-16 h-16 shrink-0 rounded-2xl bg-white/10 place-items-center text-tertiary-fixed">
+                        <span class="material-symbols-outlined text-[36px]">rocket_launch</span>
+                    </span>
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-extrabold">Siap Memulai Langkah Kariermu?</h2>
+                        <p class="text-primary-fixed-dim mt-1.5 max-w-2xl">Buat akun gratis untuk melihat detail lowongan, melamar posisi, dan memantau proses seleksimu.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-3 shrink-0">
+                    <a href="{{ route('register') }}" class="px-8 py-3.5 rounded-lg bg-tertiary-fixed text-primary font-bold hover:bg-tertiary-fixed-dim hover:text-white transition-colors">Daftar Akun</a>
+                    <a href="{{ route('login') }}" class="px-8 py-3.5 rounded-lg bg-white/10 font-semibold hover:bg-white/20 transition-colors">Masuk</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@include('partials.kontak-rekrutmen')
 @endsection
+
+@push('scripts')
+<script>
+    // Jeda muncul bertahap untuk kartu
+    document.querySelectorAll('[data-delay]').forEach(function (el) {
+        el.style.transitionDelay = el.getAttribute('data-delay') + 'ms';
+    });
+</script>
+@endpush

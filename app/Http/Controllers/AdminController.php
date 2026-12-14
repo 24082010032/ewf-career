@@ -67,7 +67,6 @@ class AdminController extends Controller
         ]);
     }
 
-    // Menampilkan form edit akun
     public function editAkun(User $user)
     {
         return view('dasbor.admin.akun.edit', [
@@ -75,7 +74,6 @@ class AdminController extends Controller
         ]);
     }
 
-    // Memperbarui data akun
     public function updateAkun(Request $request, User $user)
     {
         $validated = $request->validate([
@@ -90,14 +88,12 @@ class AdminController extends Controller
             'password' => ['nullable', 'confirmed', Password::defaults()],
         ]);
 
-        // Akun yang sedang digunakan tidak boleh kehilangan role admin
         if ($user->id === auth()->id() && $validated['role'] !== 'admin') {
             return back()
                 ->withInput()
                 ->with('error', 'Role akun yang sedang digunakan tidak dapat diubah.');
         }
 
-        // Admin terakhir tidak boleh kehilangan role admin
         if ($user->role === 'admin' && $validated['role'] !== 'admin') {
             $jumlahAdmin = User::where('role', 'admin')->count();
 
@@ -123,7 +119,6 @@ class AdminController extends Controller
             ->with('success', 'Data akun berhasil diperbarui.');
     }
 
-    // Mengubah status akun
     public function ubahStatusAkun(User $user)
     {
         if ($user->id === auth()->id()) {
@@ -133,7 +128,6 @@ class AdminController extends Controller
             );
         }
 
-        // Mencegah semua admin kehilangan akses
         if ($user->role === 'admin' && $user->is_active) {
             $adminAktif = User::where('role', 'admin')
                 ->where('is_active', true)
@@ -155,7 +149,6 @@ class AdminController extends Controller
             ->with('success', 'Status akun berhasil diperbarui.');
     }
 
-    // Menghapus akun
     public function hapusAkun(User $user)
     {
         if ($user->id === auth()->id()) {
@@ -165,7 +158,6 @@ class AdminController extends Controller
             );
         }
 
-        // Mencegah admin terakhir terhapus
         if (
             $user->role === 'admin' &&
             User::where('role', 'admin')->count() <= 1
@@ -176,7 +168,6 @@ class AdminController extends Controller
             );
         }
 
-        // Memeriksa apakah akun masih memiliki data terkait
         if (
             $user->lamaran()->exists() ||
             $user->notifikasi()->exists() ||
@@ -564,7 +555,6 @@ class AdminController extends Controller
     // PROGRAM MAGANG
     // =====================================================
 
-    // Menampilkan daftar program magang
     public function monitoringMagang(Request $request)
     {
         $query = Lowongan::where('kategori', 'magang')
@@ -619,13 +609,11 @@ class AdminController extends Controller
         ]);
     }
 
-    // Menampilkan form tambah program magang
     public function tambahMagang()
     {
         return view('dasbor.admin.magang.create');
     }
 
-    // Menyimpan program magang baru
     public function simpanMagang(Request $request)
     {
         $validated = $request->validate([
@@ -650,7 +638,6 @@ class AdminController extends Controller
             ->with('success', 'Program magang berhasil ditambahkan.');
     }
 
-    // Menampilkan form edit program magang
     public function editMagang($lowongan)
     {
         $magang = Lowongan::where('kategori', 'magang')
@@ -661,7 +648,6 @@ class AdminController extends Controller
         ]);
     }
 
-    // Memperbarui program magang
     public function updateMagang(Request $request, $lowongan)
     {
         $magang = Lowongan::where('kategori', 'magang')
@@ -691,7 +677,6 @@ class AdminController extends Controller
             ->with('success', 'Program magang berhasil diperbarui.');
     }
 
-    // Mengubah status program magang
     public function ubahStatusMagang($lowongan)
     {
         $magang = Lowongan::where('kategori', 'magang')
@@ -708,7 +693,6 @@ class AdminController extends Controller
             ->with('success', 'Status program magang berhasil diubah.');
     }
 
-    // Menghapus program magang
     public function hapusMagang($lowongan)
     {
         $magang = Lowongan::where('kategori', 'magang')
@@ -738,7 +722,6 @@ class AdminController extends Controller
             'lowongan',
         ]);
 
-        // Pencarian nomor registrasi, nama, email, atau posisi
         if ($request->filled('search')) {
             $search = $request->search;
 
@@ -755,14 +738,12 @@ class AdminController extends Controller
             });
         }
 
-        // Filter kategori karier atau magang
         if (in_array($request->kategori, ['karier', 'magang'])) {
             $query->whereHas('lowongan', function ($q) use ($request) {
                 $q->where('kategori', $request->kategori);
             });
         }
 
-        // Filter status lamaran
         if (
             $request->filled('status') &&
             array_key_exists($request->status, Lamaran::STATUS)
@@ -789,6 +770,159 @@ class AdminController extends Controller
             'kategoriAktif' => $request->kategori,
             'statusAktif' => $request->status,
             'daftarStatus' => Lamaran::STATUS,
+        ]);
+    }
+
+    // =====================================================
+    // LAPORAN TAHUNAN
+    // =====================================================
+
+    public function laporan(Request $request)
+    {
+        $tahunSekarang = (int) date('Y');
+        $tahun = (int) $request->input('tahun', $tahunSekarang);
+
+        if ($tahun < 2000 || $tahun > $tahunSekarang) {
+            $tahun = $tahunSekarang;
+        }
+
+        $queryLamaran = Lamaran::whereYear('created_at', $tahun);
+
+        $totalPelamar = (clone $queryLamaran)->count();
+
+        $totalMenunggu = (clone $queryLamaran)
+            ->where('status', 'menunggu')->count();
+
+        $totalDiproses = (clone $queryLamaran)
+            ->whereIn('status', [
+                'ditinjau',
+                'lolos_administrasi',
+                'tahap_seleksi',
+            ])->count();
+
+        $totalDiterima = (clone $queryLamaran)
+            ->where('status', 'diterima')->count();
+
+        $totalDitolak = (clone $queryLamaran)
+            ->where('status', 'tidak_lolos')->count();
+
+        $pelamarKarier = (clone $queryLamaran)
+            ->whereHas('lowongan', function ($q) {
+                $q->where('kategori', 'karier');
+            })->count();
+
+        $pelamarMagang = (clone $queryLamaran)
+            ->whereHas('lowongan', function ($q) {
+                $q->where('kategori', 'magang');
+            })->count();
+
+        $dataBulanan = (clone $queryLamaran)
+            ->selectRaw('MONTH(created_at) as bulan, COUNT(*) as total')
+            ->groupByRaw('MONTH(created_at)')
+            ->pluck('total', 'bulan');
+
+        $grafikBulanan = [];
+
+        for ($bulan = 1; $bulan <= 12; $bulan++) {
+            $grafikBulanan[] = (int) ($dataBulanan[$bulan] ?? 0);
+        }
+
+        $totalPekerjaan = Lowongan::where('kategori', 'karier')
+            ->whereYear('created_at', $tahun)->count();
+
+        $totalMagang = Lowongan::where('kategori', 'magang')
+            ->whereYear('created_at', $tahun)->count();
+
+        $daftarTahun = Lamaran::selectRaw('YEAR(created_at) as tahun')
+            ->distinct()
+            ->orderByDesc('tahun')
+            ->pluck('tahun')
+            ->map(fn ($item) => (int) $item)
+            ->push($tahunSekarang)
+            ->unique()
+            ->sortDesc()
+            ->values();
+
+        return view('dasbor.admin.laporan', compact(
+            'tahun',
+            'tahunSekarang',
+            'daftarTahun',
+            'totalPelamar',
+            'totalMenunggu',
+            'totalDiproses',
+            'totalDiterima',
+            'totalDitolak',
+            'pelamarKarier',
+            'pelamarMagang',
+            'grafikBulanan',
+            'totalPekerjaan',
+            'totalMagang'
+        ));
+    }
+
+    // =====================================================
+    // EXPORT LAPORAN TAHUNAN
+    // =====================================================
+
+    public function exportLaporan(Request $request)
+    {
+        $tahunSekarang = (int) date('Y');
+        $tahun = (int) $request->input('tahun', $tahunSekarang);
+
+        if ($tahun < 2000 || $tahun > $tahunSekarang) {
+            $tahun = $tahunSekarang;
+        }
+
+        $data = Lamaran::with(['user', 'lowongan'])
+            ->whereYear('created_at', $tahun)
+            ->orderBy('created_at')
+            ->get();
+
+        $namaFile = 'laporan-rekrutmen-' . $tahun . '.csv';
+
+        return response()->streamDownload(function () use ($data, $tahun) {
+            $file = fopen('php://output', 'w');
+
+            // BOM agar karakter Indonesia terbaca dengan baik di Excel
+            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+            fputcsv($file, ['LAPORAN TAHUNAN EWF CAREER']);
+            fputcsv($file, ['Tahun', $tahun]);
+            fputcsv($file, []);
+
+            fputcsv($file, [
+                'No',
+                'Nomor Registrasi',
+                'Nama Pelamar',
+                'Email',
+                'Posisi',
+                'Kategori',
+                'Tanggal Pendaftaran',
+                'Status Seleksi',
+            ]);
+
+            foreach ($data as $index => $item) {
+                $status = Lamaran::STATUS[$item->status] ?? $item->status;
+
+                fputcsv($file, [
+                    $index + 1,
+                    $item->no_registrasi,
+                    $item->user->name ?? '-',
+                    $item->user->email ?? '-',
+                    $item->lowongan->judul ?? '-',
+                    ($item->lowongan->kategori ?? '') === 'magang'
+                        ? 'Magang'
+                        : 'Pekerjaan',
+                    $item->created_at
+                        ? $item->created_at->format('d-m-Y')
+                        : '-',
+                    $status,
+                ]);
+            }
+
+            fclose($file);
+        }, $namaFile, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
 }

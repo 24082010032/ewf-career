@@ -6,6 +6,7 @@ use App\Http\Controllers\FotoProfilController;
 use App\Http\Controllers\HalamanController;
 use App\Http\Controllers\HrdController;
 use App\Http\Controllers\PelamarController;
+use App\Http\Controllers\PengajuanLamaranController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Middleware\EnsureRole;
@@ -46,11 +47,38 @@ Route::middleware(['auth', EnsureRole::class . ':pelamar'])->group(function () {
     Route::get('/lamaran-saya/{id}', [PelamarController::class, 'lamaranDetail'])
         ->whereNumber('id')
         ->name('pelamar.lamaran.detail');
+
+    // Pengajuan Lamaran
+    Route::get('/lowongan/{id}/lamar', [PengajuanLamaranController::class, 'create'])
+        ->whereNumber('id')
+        ->name('pelamar.lamaran.create');
+
+    Route::post('/lowongan/{id}/lamar', [PengajuanLamaranController::class, 'store'])
+        ->whereNumber('id')
+        ->name('pelamar.lamaran.store');
 });
 
 // ---------- Dasbor HRD ----------
 Route::middleware(['auth', EnsureRole::class . ':hrd'])->group(function () {
-    Route::get('/hrd', [HrdController::class, 'dasbor'])->name('hrd.dasbor');
+    Route::get('/hrd', [HrdController::class, 'dasbor'])
+        ->name('hrd.dasbor');
+
+    // Data Pelamar
+    Route::get('/hrd/data-pelamar', [HrdController::class, 'dataPelamar'])
+        ->name('hrd.pelamar');
+
+    // Detail dan Proses Pelamar
+    Route::get('/hrd/data-pelamar/{id}', [HrdController::class, 'detailPelamar'])
+        ->whereNumber('id')
+        ->name('hrd.pelamar.detail');
+
+    // Monitoring Lowongan Kerja
+    Route::get('/hrd/lowongan-kerja', [HrdController::class, 'lowonganKerja'])
+        ->name('hrd.lowongan');
+
+    // Monitoring Program Magang
+    Route::get('/hrd/program-magang', [HrdController::class, 'programMagang'])
+        ->name('hrd.magang');
 });
 
 // ---------- Dasbor dan Kelola Admin ----------
@@ -66,15 +94,12 @@ Route::middleware(['auth', EnsureRole::class . ':admin'])->group(function () {
         ->name('admin.akun.edit');
 
     Route::put('/admin/kelola-akun/{user}', [AdminController::class, 'updateAkun'])
-        ->whereNumber('user')
         ->name('admin.akun.update');
 
     Route::patch('/admin/kelola-akun/{user}/status', [AdminController::class, 'ubahStatusAkun'])
-        ->whereNumber('user')
         ->name('admin.akun.toggle');
 
     Route::delete('/admin/kelola-akun/{user}', [AdminController::class, 'hapusAkun'])
-        ->whereNumber('user')
         ->name('admin.akun.destroy');
 
     // Kelola HRD
@@ -91,15 +116,12 @@ Route::middleware(['auth', EnsureRole::class . ':admin'])->group(function () {
         ->name('admin.hrd.edit');
 
     Route::put('/admin/kelola-hrd/{user}', [AdminController::class, 'updateHrd'])
-        ->whereNumber('user')
         ->name('admin.hrd.update');
 
     Route::patch('/admin/kelola-hrd/{user}/status', [AdminController::class, 'ubahStatusHrd'])
-        ->whereNumber('user')
         ->name('admin.hrd.toggle');
 
     Route::delete('/admin/kelola-hrd/{user}', [AdminController::class, 'hapusHrd'])
-        ->whereNumber('user')
         ->name('admin.hrd.destroy');
 
     // Monitoring Pekerjaan
@@ -117,25 +139,19 @@ Route::middleware(['auth', EnsureRole::class . ':admin'])->group(function () {
         ->name('admin.pekerjaan.edit');
 
     Route::put('/admin/monitoring-pekerjaan/{lowongan}', [AdminController::class, 'updatePekerjaan'])
-        ->whereNumber('lowongan')
         ->name('admin.pekerjaan.update');
 
     Route::patch('/admin/monitoring-pekerjaan/{lowongan}/status', [AdminController::class, 'ubahStatusPekerjaan'])
-        ->whereNumber('lowongan')
         ->name('admin.pekerjaan.toggle');
 
     Route::delete('/admin/monitoring-pekerjaan/{lowongan}', [AdminController::class, 'hapusPekerjaan'])
-        ->whereNumber('lowongan')
         ->name('admin.pekerjaan.destroy');
 
     Route::get('/admin/monitoring-pekerjaan/{lowongan}', [AdminController::class, 'detailPekerjaan'])
         ->whereNumber('lowongan')
         ->name('admin.pekerjaan.detail');
 
-    // =====================================================
     // PROGRAM MAGANG
-    // =====================================================
-
     Route::get('/admin/program-magang', [AdminController::class, 'monitoringMagang'])
         ->name('admin.magang');
 
@@ -150,23 +166,24 @@ Route::middleware(['auth', EnsureRole::class . ':admin'])->group(function () {
         ->name('admin.magang.edit');
 
     Route::put('/admin/program-magang/{lowongan}', [AdminController::class, 'updateMagang'])
-        ->whereNumber('lowongan')
         ->name('admin.magang.update');
 
     Route::patch('/admin/program-magang/{lowongan}/status', [AdminController::class, 'ubahStatusMagang'])
-        ->whereNumber('lowongan')
         ->name('admin.magang.toggle');
 
     Route::delete('/admin/program-magang/{lowongan}', [AdminController::class, 'hapusMagang'])
-        ->whereNumber('lowongan')
         ->name('admin.magang.destroy');
 
-    // =====================================================
     // MONITORING PELAMAR
-    // =====================================================
-
     Route::get('/admin/monitoring-pelamar', [AdminController::class, 'monitoringPelamar'])
         ->name('admin.pelamar');
+
+    // LAPORAN TAHUNAN
+    Route::get('/admin/laporan', [AdminController::class, 'laporan'])
+        ->name('admin.laporan');
+
+    Route::get('/admin/laporan/export', [AdminController::class, 'exportLaporan'])
+        ->name('admin.laporan.export');
 });
 
 require __DIR__.'/auth.php';

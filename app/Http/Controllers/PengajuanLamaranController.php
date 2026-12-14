@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DokumenLamaran;
+use App\Models\Lamaran;
+use App\Models\Lowongan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Throwable;
+
+class PengajuanLamaranController extends Controller
+{
+    public function create(int $id)
+    {
+        $lowongan = Lowongan::aktif()->findOrFail($id);
+        $user = auth()->user();
+
+        $sudahMelamar = Lamaran::where('user_id', $user->id)
+            ->where('lowongan_id', $lowongan->id)
+            ->exists();
+
+        if ($sudahMelamar) {
+            return redirect()
+                ->route('pelamar.lamaran')
+                ->with('error', 'Kamu sudah pernah melamar lowongan ini.');
+        }
+
+        $profil = $user->profil;
+
+        return view('lamaran.form', compact('lowongan', 'profil'));
+    }
+
+    public function store(Request $request, int $id)
+    {
+        $lowongan = Lowongan::aktif()->findOrFail($id);
+        $user = auth()->user();
+
+        $sudahMelamar = Lamaran::where('user_id', $user->id)
+            ->where('lowongan_id', $lowongan->id)
+            ->exists();
+
+        if ($sudahMelamar) {
+            return redirect()
+                ->route('pelamar.lamaran')
+                ->with('error', 'Kamu sudah pernah melamar lowongan ini.');
+        }
+
+        // Semua data boleh kosong untuk sementara.
+        $validated = $request->validate([
+            // Data pribadi
+            'nik' => 'nullable|digits:16',
+            'tempat_lahir' => 'nullable|string|max:80',
+            'tanggal_lahir' => 'nullable|date|before:today',
+            'jenis_kelamin' => [
+                'nullable',
+                Rule::in(['Laki-laki', 'Perempuan']),
+            ],
+            'status_pernikahan' => [
+                'nullable',
+                Rule::in(['Belum Menikah', 'Menikah', 'Lainnya']),
+            ],
+            'alamat_domisili' => 'nullable|string|max:1000',
+            'no_whatsapp' => 'nullable|string|max:20',
+
+            // Pendidikan
+            'jenjang' => [
+                'nullable',
+                Rule::in(['SMA/SMK', 'D3', 'S1', 'S2']),
+            ],
+            'institusi' => 'nullable|string|max:150',
+            'jurusan' => 'nullable|string|max:100',
+            'ipk' => 'nullable|numeric|min:0|max:4',
+            'tahun_lulus' => 'nullable|integer|min:1950|max:' . (date('Y') + 5),
+            'pengalaman_organisasi' => 'nullable|string|max:255',
+
+            // Informasi lamaran
+            'kesiapan_mulai' => [
+                'nullable',
+                Rule::in(['Segera', '1 Bulan', 'Awal Bulan Depan']),
+            ],
+            'sumber_informasi' => 'nullable|string|max:60',
+
+            // Dokumen: opsional, semua format file, maksimal 5 MB.
+            'cv' => 'nullable|file|max:5120',
+            'surat_lamaran' => 'nullable|file|max:5120',
+            'ijazah_transkrip' => 'nullable|file|max:5120',
+            'sertifikat' => 'nullable|file|max:5120',
+        ], [
+            'nik.digits' => 'NIK harus terdiri dari 16 digit.',
+            'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
+            '*.max' => 'Ukuran file maksimal 5 MB.',
+        ]);
+
+        $fileTersimpan = [];
+
+        try {
+            DB::transaction(function () use (
+                $validated,
+                $request,
+                $user,
+                $lowongan,
+                &$fileTersimpan
+            ) {
+                // Simpan atau perbarui profil pelamar.
+                $user->profil()->updateOrCreate(
+                    ['user_id' => $user->id],
+                    [
+                        'nik' => $validated['nik'] ?? null,
+                        'tempat_lahir' => $validated['tempat_lahir'] ?? null,
+                        'tanggal_lahir' => $validated['tanggal_lahir'] ?? null,
+                        'jenis_kelamin' => $validated['jenis_kelamin'] ?? null,
+                        'status_pernikahan' => $validated['status_pernikahan'] ?? 'Belum Menikah',
+                        'alamat_domisili' => $validated['alamat_domisili'] ?? null,
+                        'no_whatsapp' => $validated['no_whatsapp'] ?? null,
+                        'jenjang' => $validated['jenjang'] ?? null,
+                        'institusi' => $validated['institusi'] ?? null,
+                        'jurusan' => $validated['jurusan'] ?? null,
+                        'ipk' => $validated['ipk'] ?? null,
+                        'tahun_lulus' => $validated['tahun_lulus'] ?? null,
+                        'pengalaman_organisasi' => $validated['pengalaman_organisasi'] ?? null,
+                    ]
+                );
+
+                // Buat data lamaran tanpa pilihan cabang.
+                $lamaran = Lamaran::create([
+                    'no_registrasi' => 'EWF-' .
+                        now()->format('Ymd') . '-' .
+                        Str::upper(Str::random(8)),
+                    'user_id' => $user->id,
+                    'lowongan_id' => $lowongan->id,
+                    'cabang_pilihan_id' => null,
+                    'kesiapan_mulai' => $validated['kesiapan_mulai'] ?? 'Segera',
+                    'sumber_informasi' => $validated['sumber_informasi'] ?? null,
+                    'status' => 'menunggu',
+                ]);
+
+                // Simpan dokumen yang diunggah saja.
+                $jenisDokumen = [
+                    'cv' => 'cv',
+                    'surat_lamaran' => 'surat_lamaran',
+                    'ijazah_transkrip' => 'ijazah_transkrip',
+                    'sertifikat' => 'sertifikat',
+                ];
+
+                foreach ($jenisDokumen as $field => $jenis) {
+                    if (!$request->hasFile($field)) {
+                        continue;
+                    }
+
+                    $file = $request->file($field);
+
+                    $path = $file->store(
+                        'dokumen-lamaran/' . $user->id,
+                        'local'
+                    );
+
+                    if (!$path) {
+                        throw new \RuntimeException('Dokumen gagal disimpan.');
+                    }
+
+                    $fileTersimpan[] = $path;
+
+                    DokumenLamaran::create([
+                        'lamaran_id' => $lamaran->id,
+                        'jenis' => $jenis,
+                        'nama_file' => $file->getClientOriginalName(),
+                        'path_file' => $path,
+                        'ukuran_kb' => (int) ceil($file->getSize() / 1024),
+                    ]);
+                }
+            });
+
+            return redirect()
+                ->route('pelamar.lamaran')
+                ->with('success', 'Lamaran berhasil dikirim. Silakan pantau status pengajuanmu.');
+
+        } catch (Throwable $e) {
+            foreach ($fileTersimpan as $path) {
+                Storage::disk('local')->delete($path);
+            }
+
+            report($e);
+
+            return back()
+                ->withInput()
+                ->with('error', 'Lamaran gagal dikirim. Silakan periksa kembali data dan dokumenmu.');
+        }
+    }
+}

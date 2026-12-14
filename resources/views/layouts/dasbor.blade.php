@@ -114,7 +114,6 @@
             overflow: hidden;
         }
 
-        /* PERBAIKAN TEKS SIDEBAR */
         .admin-sidebar-brand-text {
             flex: 1;
             min-width: 0;
@@ -171,7 +170,6 @@
             transform: scale(1.08);
         }
 
-        /* GELOMBANG DEKORASI */
         .admin-wave {
             position: absolute;
             width: 220px;
@@ -246,15 +244,15 @@
             ['Monitoring Pekerjaan', 'work', route('admin.pekerjaan'), request()->routeIs('admin.pekerjaan*')],
             ['Program Magang', 'school', route('admin.magang'), request()->routeIs('admin.magang*')],
             ['Monitoring Pelamar', 'groups', route('admin.pelamar'), request()->routeIs('admin.pelamar*')],
-            ['Laporan', 'analytics', null, false],
+            ['Laporan Tahunan', 'analytics', route('admin.laporan'), request()->routeIs('admin.laporan*')],
             ['Profil Saya', 'person', route('profil'), request()->routeIs('profil')],
         ],
 
         'hrd' => [
             ['Dasbor', 'dashboard', route('hrd.dasbor'), request()->routeIs('hrd.dasbor')],
-            ['Lowongan Kerja', 'work', null, false],
-            ['Program Magang', 'school', null, false],
-            ['Data Pelamar', 'groups', null, false],
+            ['Lowongan Kerja', 'work', route('hrd.lowongan'), request()->routeIs('hrd.lowongan*')],
+            ['Program Magang', 'school', route('hrd.magang'), request()->routeIs('hrd.magang*')],
+            ['Data Pelamar', 'groups', route('hrd.pelamar'), request()->routeIs('hrd.pelamar*')],
             ['Dokumen Pelamar', 'folder_shared', null, false],
             ['Seleksi & Status', 'fact_check', null, false],
             ['Pengumuman', 'campaign', null, false],
@@ -385,9 +383,11 @@
                             {{ $label }}
                         </span>
 
-                        <span class="admin-menu-badge text-[9px] bg-white/10 px-2 py-1 rounded-full">
-                            Soon
-                        </span>
+                        @if($isAdmin)
+                            <span class="admin-menu-badge text-[9px] bg-white/10 px-2 py-1 rounded-full">
+                                Soon
+                            </span>
+                        @endif
                     </div>
 
                 @endif
@@ -427,7 +427,7 @@
 
 @elseif($adaMenu)
 
-    {{-- SIDEBAR HRD: TAMPILAN LAMA DIPERTAHANKAN --}}
+    {{-- SIDEBAR HRD --}}
     <div class="pt-16 lg:pl-64">
 
         <aside class="hidden lg:flex fixed left-0 top-16 bottom-0 w-64 bg-white border-r border-[#E3ECF6] flex-col p-4 gap-1 overflow-y-auto">
@@ -515,7 +515,6 @@ document.addEventListener('DOMContentLoaded', function () {
         localStorage.setItem('ewf-admin-sidebar-collapsed', collapsed ? 'true' : 'false');
     }
 
-    // Ambil pengaturan sidebar sebelumnya
     if (desktop.matches) {
         const saved = localStorage.getItem('ewf-admin-sidebar-collapsed');
         setCollapsed(saved === 'true');
@@ -532,13 +531,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
-    // Tutup sidebar saat area gelap diklik
     overlay.addEventListener('click', function () {
         sidebar.classList.remove('mobile-open');
         overlay.classList.remove('show');
     });
 
-    // Tutup sidebar mobile setelah menu dipilih
     sidebar.querySelectorAll('a').forEach(function (link) {
         link.addEventListener('click', function () {
             if (!desktop.matches) {
@@ -548,7 +545,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Penyesuaian saat ukuran layar berubah
     desktop.addEventListener('change', function (event) {
 
         sidebar.classList.remove('mobile-open');

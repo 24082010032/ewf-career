@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DokumenLamaran;
 use App\Models\Lamaran;
 use App\Models\Lowongan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class HrdController extends Controller
 {
@@ -105,6 +107,112 @@ class HrdController extends Controller
             'statusList' => Lamaran::STATUS,
             'keteranganList' => Lamaran::KETERANGAN,
         ]);
+    }
+
+    // =====================================================
+    // SIMPAN EVALUASI HRD
+    // =====================================================
+
+    public function simpanEvaluasi(Request $request, $id)
+    {
+        $request->validate([
+            'skor_evaluasi' => 'nullable|integer|min:0|max:100',
+            'catatan_hrd' => 'nullable|string',
+            'status' => 'required|in:' . implode(',', array_keys(Lamaran::STATUS)),
+        ], [
+            'skor_evaluasi.integer' => 'Skor harus berupa angka.',
+            'skor_evaluasi.min' => 'Skor minimal adalah 0.',
+            'skor_evaluasi.max' => 'Skor maksimal adalah 100.',
+            'status.required' => 'Status lamaran wajib dipilih.',
+            'status.in' => 'Status lamaran tidak valid.',
+        ]);
+
+        $lamaran = Lamaran::findOrFail($id);
+
+        $lamaran->update([
+            'skor_evaluasi' => $request->skor_evaluasi,
+            'catatan_hrd' => $request->catatan_hrd,
+            'status' => $request->status,
+        ]);
+
+        return redirect()
+            ->route('hrd.pelamar.detail', $lamaran->id)
+            ->with('success', 'Evaluasi pelamar berhasil disimpan.');
+    }
+
+    // =====================================================
+    // DAFTAR DOKUMEN PELAMAR
+    // =====================================================
+
+    public function dataDokumen(Request $request)
+    {
+        $query = DokumenLamaran::with([
+            'lamaran.user',
+            'lamaran.lowongan',
+        ]);
+
+        if ($request->filled('cari')) {
+            $cari = $request->cari;
+
+            $query->where(function ($q) use ($cari) {
+                $q->where('nama_file', 'like', "%{$cari}%")
+                    ->orWhereHas('lamaran', function ($lamaran) use ($cari) {
+                        $lamaran->where('no_registrasi', 'like', "%{$cari}%")
+                            ->orWhereHas('user', function ($user) use ($cari) {
+                                $user->where('name', 'like', "%{$cari}%")
+                                    ->orWhere('email', 'like', "%{$cari}%");
+                            })
+                            ->orWhereHas('lowongan', function ($lowongan) use ($cari) {
+                                $lowongan->where('judul', 'like', "%{$cari}%");
+                            });
+                    });
+            });
+        }
+
+        $jenisList = [
+            'cv' => 'CV',
+            'surat_lamaran' => 'Surat Lamaran',
+            'ijazah_transkrip' => 'Ijazah / Transkrip',
+            'sertifikat' => 'Sertifikat',
+        ];
+
+        if (
+            $request->filled('jenis') &&
+            array_key_exists($request->jenis, $jenisList)
+        ) {
+            $query->where('jenis', $request->jenis);
+        }
+
+        $dokumen = $query
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('dasbor.hrd.dokumen.index', [
+            'dokumen' => $dokumen,
+            'jenisList' => $jenisList,
+            'cari' => $request->cari,
+            'jenis' => $request->jenis,
+        ]);
+    }
+
+    // =====================================================
+    // LIHAT DOKUMEN PELAMAR
+    // =====================================================
+
+    public function lihatDokumen($id)
+    {
+        $dokumen = DokumenLamaran::findOrFail($id);
+
+        // Pastikan dokumen tersedia.
+        if (!Storage::disk('local')->exists($dokumen->path_file)) {
+            abort(404, 'File dokumen tidak ditemukan.');
+        }
+
+        $path = Storage::disk('local')->path($dokumen->path_file);
+
+        // Tampilkan dokumen di browser.
+        return response()->file($path);
     }
 
     // =====================================================

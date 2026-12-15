@@ -67,10 +67,24 @@ Route::middleware(['auth', EnsureRole::class . ':hrd'])->group(function () {
     Route::get('/hrd/data-pelamar', [HrdController::class, 'dataPelamar'])
         ->name('hrd.pelamar');
 
-    // Detail dan Proses Pelamar
+    // Detail Pelamar
     Route::get('/hrd/data-pelamar/{id}', [HrdController::class, 'detailPelamar'])
         ->whereNumber('id')
         ->name('hrd.pelamar.detail');
+
+    // Simpan Evaluasi HRD
+    Route::put('/hrd/data-pelamar/{id}/evaluasi', [HrdController::class, 'simpanEvaluasi'])
+        ->whereNumber('id')
+        ->name('hrd.pelamar.evaluasi');
+
+    // Daftar Dokumen Pelamar
+    Route::get('/hrd/dokumen', [HrdController::class, 'dataDokumen'])
+        ->name('hrd.dokumen');
+
+    // Lihat Dokumen Pelamar
+    Route::get('/hrd/dokumen/{id}', [HrdController::class, 'lihatDokumen'])
+        ->whereNumber('id')
+        ->name('hrd.dokumen.lihat');
 
     // Monitoring Lowongan Kerja
     Route::get('/hrd/lowongan-kerja', [HrdController::class, 'lowonganKerja'])

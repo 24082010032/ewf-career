@@ -4,7 +4,7 @@
         @foreach ($slides as $i => $s)
             <div data-slide class="absolute inset-0 transition-opacity duration-700 {{ $i === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }}">
                 @if ($s['foto'])
-                    <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('{{ asset($s['foto']) }}')"></div>
+                    <img src="{{ asset($s['foto']) }}" alt="" class="absolute inset-0 w-full h-full object-cover object-center">
                     <div class="absolute inset-0 bg-gradient-to-r from-primary via-primary/85 to-primary/40"></div>
                 @else
                     <div class="absolute inset-0 bg-gradient-to-br from-primary-container via-primary to-primary"></div>

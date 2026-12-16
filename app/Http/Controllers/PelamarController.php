@@ -43,12 +43,18 @@ class PelamarController extends Controller
     /** Kartu "Status lamaran terbaru". */
     public function lamaranTerbaru(Request $request)
     {
-        $lamaran = Lamaran::with('lowongan')
-            ->where('user_id', $request->user()->id)
-            ->latest()
-            ->first();
+        $semua = Lamaran::with('lowongan')->where('user_id', $request->user()->id)->latest()->get();
+        $kategori = in_array($request->kategori, ['karier', 'magang'], true) ? $request->kategori : null;
 
-        return view('dasbor.lamaran-terbaru', ['lamaran' => $lamaran]);
+        return view('dasbor.lamaran-terbaru', [
+            'daftar' => $kategori ? $semua->filter(fn ($l) => $l->lowongan?->kategori === $kategori) : $semua,
+            'kategori' => $kategori,
+            'jumlah' => [
+                '' => $semua->count(),
+                'karier' => $semua->where('lowongan.kategori', 'karier')->count(),
+                'magang' => $semua->where('lowongan.kategori', 'magang')->count(),
+            ],
+        ]);
     }
 
     /** Daftar semua lamaran milik pelamar. */

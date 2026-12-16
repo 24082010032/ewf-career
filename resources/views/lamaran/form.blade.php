@@ -95,27 +95,27 @@
 
                     <div>
                         <label class="form-label">NIK</label>
-                        <input type="text" name="nik" value="{{ old('nik', $profil->nik ?? '') }}" maxlength="16" inputmode="numeric" placeholder="Masukkan 16 digit NIK" class="form-input">
+                        <input type="text" name="nik" required value="{{ old('nik', $profil->nik ?? '') }}" maxlength="16" inputmode="numeric" placeholder="Masukkan 16 digit NIK" class="form-input">
                     </div>
 
                     <div>
                         <label class="form-label">Nomor WhatsApp</label>
-                        <input type="text" name="no_whatsapp" value="{{ old('no_whatsapp', $profil->no_whatsapp ?? '') }}" maxlength="20" placeholder="Contoh: 081234567890" class="form-input">
+                        <input type="text" name="no_whatsapp" required value="{{ old('no_whatsapp', $profil->no_whatsapp ?? '') }}" maxlength="20" placeholder="Contoh: 081234567890" class="form-input">
                     </div>
 
                     <div>
                         <label class="form-label">Tempat Lahir</label>
-                        <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir', $profil->tempat_lahir ?? '') }}" maxlength="80" placeholder="Masukkan tempat lahir" class="form-input">
+                        <input type="text" name="tempat_lahir" required value="{{ old('tempat_lahir', $profil->tempat_lahir ?? '') }}" maxlength="80" placeholder="Masukkan tempat lahir" class="form-input">
                     </div>
 
                     <div>
                         <label class="form-label">Tanggal Lahir</label>
-                        <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir', isset($profil->tanggal_lahir) ? $profil->tanggal_lahir->format('Y-m-d') : '') }}" max="{{ date('Y-m-d') }}" class="form-input">
+                        <input type="date" name="tanggal_lahir" required value="{{ old('tanggal_lahir', isset($profil->tanggal_lahir) ? $profil->tanggal_lahir->format('Y-m-d') : '') }}" max="{{ date('Y-m-d') }}" class="form-input">
                     </div>
 
                     <div>
                         <label class="form-label">Jenis Kelamin</label>
-                        <select name="jenis_kelamin" class="form-input">
+                        <select name="jenis_kelamin" required class="form-input">
                             <option value="">Pilih jenis kelamin</option>
                             @foreach (['Laki-laki', 'Perempuan'] as $jk)
                                 <option value="{{ $jk }}" @selected(old('jenis_kelamin', $profil->jenis_kelamin ?? '') == $jk)>{{ $jk }}</option>
@@ -126,7 +126,7 @@
                     @unless ($magang)
                     <div>
                         <label class="form-label">Status Pernikahan</label>
-                        <select name="status_pernikahan" class="form-input">
+                        <select name="status_pernikahan" required class="form-input">
                             <option value="">Pilih status</option>
                             @foreach (['Belum Menikah', 'Menikah', 'Lainnya'] as $status)
                                 <option value="{{ $status }}" @selected(old('status_pernikahan', $profil->status_pernikahan ?? 'Belum Menikah') == $status)>{{ $status }}</option>
@@ -137,7 +137,7 @@
 
                     <div class="md:col-span-2">
                         <label class="form-label">Alamat Domisili</label>
-                        <textarea name="alamat_domisili" rows="3" maxlength="1000" placeholder="Masukkan alamat domisili lengkap" class="form-input">{{ old('alamat_domisili', $profil->alamat_domisili ?? '') }}</textarea>
+                        <textarea name="alamat_domisili" required rows="3" maxlength="1000" placeholder="Masukkan alamat domisili lengkap" class="form-input">{{ old('alamat_domisili', $profil->alamat_domisili ?? '') }}</textarea>
                     </div>
                 </div>
             </section>
@@ -157,7 +157,7 @@
                 <div class="grid gap-5 md:grid-cols-2">
                     <div>
                         <label class="form-label">Jenjang Pendidikan</label>
-                        <select name="jenjang" class="form-input">
+                        <select name="jenjang" required class="form-input">
                             <option value="">Pilih jenjang</option>
                             @foreach (['SMA/SMK', 'D3', 'S1', 'S2'] as $jenjang)
                                 <option value="{{ $jenjang }}" @selected(old('jenjang', $profil->jenjang ?? '') == $jenjang)>{{ $jenjang }}</option>
@@ -167,17 +167,17 @@
 
                     <div>
                         <label class="form-label">{{ $magang ? 'Perkiraan Tahun Lulus' : 'Tahun Lulus' }}</label>
-                        <input type="number" name="tahun_lulus" value="{{ old('tahun_lulus', $profil->tahun_lulus ?? '') }}" min="1950" max="{{ date('Y') + 5 }}" placeholder="Contoh: 2026" class="form-input">
+                        <input type="number" name="tahun_lulus" required value="{{ old('tahun_lulus', $profil->tahun_lulus ?? '') }}" min="1950" max="{{ date('Y') + 5 }}" placeholder="Contoh: 2026" class="form-input">
                     </div>
 
                     <div>
                         <label class="form-label">Nama Institusi</label>
-                        <input type="text" name="institusi" value="{{ old('institusi', $profil->institusi ?? '') }}" maxlength="150" placeholder="Nama sekolah atau universitas" class="form-input">
+                        <input type="text" name="institusi" required value="{{ old('institusi', $profil->institusi ?? '') }}" maxlength="150" placeholder="Nama sekolah atau universitas" class="form-input">
                     </div>
 
                     <div>
                         <label class="form-label">Jurusan</label>
-                        <input type="text" name="jurusan" value="{{ old('jurusan', $profil->jurusan ?? '') }}" maxlength="100" placeholder="Masukkan jurusan" class="form-input">
+                        <input type="text" name="jurusan" required value="{{ old('jurusan', $profil->jurusan ?? '') }}" maxlength="100" placeholder="Masukkan jurusan" class="form-input">
                     </div>
 
                     <div>
@@ -208,7 +208,7 @@
                 <div class="grid gap-5 md:grid-cols-2">
                     <div>
                         <label class="form-label">{{ $magang ? 'Rencana Mulai Magang' : 'Kesiapan Mulai' }} Bekerja</label>
-                        <select name="kesiapan_mulai" class="form-input">
+                        <select name="kesiapan_mulai" required class="form-input">
                             <option value="">Pilih kesiapan</option>
                             @foreach (['Segera', '1 Bulan', 'Awal Bulan Depan'] as $pilihan)
                                 <option value="{{ $pilihan }}" @selected(old('kesiapan_mulai', 'Segera') == $pilihan)>{{ $pilihan }}</option>
@@ -226,6 +226,14 @@
                         </select>
                     </div>
                 </div>
+                <div class="mt-5 grid gap-5 md:grid-cols-2">
+                    @foreach ($magang ? ['semester' => 'Semester / Kelas', 'durasi_magang' => 'Durasi Magang (mis. 3 bulan)'] : ['gaji_harapan' => 'Gaji yang Diharapkan'] as $nama => $label)
+                        <div>
+                            <label class="form-label">{{ $label }}</label>
+                            <input type="text" name="{{ $nama }}" @required($magang) value="{{ old($nama) }}" class="form-input">
+                        </div>
+                    @endforeach
+                </div>
             </section>
 
             {{-- DOKUMEN --}}
@@ -236,9 +244,11 @@
                     </div>
                     <div>
                         <h2 class="text-lg font-bold text-primary">4. Unggah Dokumen</h2>
-                        <p class="mt-1 text-sm text-on-surface-variant">Semua dokumen bersifat opsional. Ukuran maksimal 5 MB per file.</p>
+                        <p class="mt-1 text-sm text-on-surface-variant">Semua dokumen wajib diunggah, kecuali sertifikat. Ukuran maksimal 5 MB per file.</p>
                     </div>
                 </div>
+
+                <a href="{{ route('surat.lamaran', $magang ? ['magang' => 1] : []) }}" target="_blank" class="mb-4 inline-block text-sm font-semibold text-secondary underline">Lihat &amp; cetak template surat lamaran</a>
 
                 <div class="grid gap-5 md:grid-cols-2">
                     @foreach ([
@@ -246,13 +256,16 @@
                         'surat_lamaran' => $magang ? 'Surat Pengantar Kampus / Sekolah' : 'Surat Lamaran',
                         'ijazah_transkrip' => $magang ? 'Transkrip Nilai / Rapor' : 'Ijazah / Transkrip Nilai',
                         'sertifikat' => 'Sertifikat Pendukung',
+                        'proposal' => 'Proposal Magang',
                     ] as $field => $label)
+                        @continue($magang ? in_array($field, ['ijazah_transkrip', 'sertifikat']) : $field === 'proposal')
                         <div class="rounded-xl border border-dashed border-surface-container-high p-4">
                             <label class="form-label">{{ $label }}</label>
 
                             <input
                                 type="file"
                                 name="{{ $field }}"
+                                @required($field !== 'sertifikat')
                                 class="mt-2 block w-full text-sm text-on-surface-variant file:mr-3 file:rounded-lg file:border-0 file:bg-surface-container file:px-4 file:py-2.5 file:font-semibold file:text-primary hover:file:bg-surface-container-high"
                             >
 
@@ -271,7 +284,7 @@
             {{-- PERNYATAAN --}}
             <div class="rounded-2xl border border-surface-container bg-card p-5 md:p-6 shadow-sm">
                 <label class="flex items-start gap-3 text-sm text-on-surface-variant">
-                    <input type="checkbox" class="mt-1 rounded border-surface-container-high text-primary focus:ring-secondary">
+                    <input type="checkbox" required class="mt-1 rounded border-surface-container-high text-primary focus:ring-secondary">
                     <span>
                         Saya menyatakan bahwa seluruh data dan dokumen yang diberikan adalah benar dan dapat dipertanggungjawabkan.
                     </span>

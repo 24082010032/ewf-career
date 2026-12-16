@@ -170,7 +170,6 @@ class AdminController extends Controller
 
         if (
             $user->lamaran()->exists() ||
-            $user->notifikasi()->exists() ||
             $user->profil()->exists()
         ) {
             return back()->with(
@@ -305,7 +304,7 @@ class AdminController extends Controller
             ->where('user_id', $user->id)
             ->exists();
 
-        if ($memilikiLamaran || $memilikiNotifikasi || $memilikiProfil) {
+        if ($memilikiLamaran || $memilikiProfil) {
             return redirect()
                 ->route('admin.hrd')
                 ->with('error', 'Akun tidak dapat dihapus karena masih memiliki data terkait. Nonaktifkan akun sebagai alternatif.');

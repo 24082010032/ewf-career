@@ -31,6 +31,27 @@ class Lamaran extends Model
         'diterima'           => 'Dinyatakan diterima',
     ];
 
+    /** Rekomendasi otomatis; keputusan tetap dikonfirmasi HRD. */
+    public function rekomendasi(): array
+    {
+        $kurang = [];
+        $wajib = ['cv' => 'CV', 'surat_lamaran' => 'Surat lamaran']
+            + ($this->lowongan?->kategori === 'magang' ? ['proposal' => 'Proposal magang'] : ['ijazah_transkrip' => 'Ijazah/transkrip']);
+        foreach ($wajib as $jenis => $label) {
+            if (! $this->dokumen->contains('jenis', $jenis)) $kurang[] = $label;
+        }
+        foreach (['nik' => 'NIK', 'no_whatsapp' => 'No. WhatsApp', 'jenjang' => 'Pendidikan'] as $kolom => $label) {
+            if (blank($this->user?->profil?->$kolom)) $kurang[] = $label;
+        }
+
+        return ['status' => $kurang ? 'tidak_lolos' : 'lolos_administrasi', 'kurang' => $kurang];
+    }
+
+    public function kabari(string $judul, string $isi): void
+    {
+        Notifikasi::create(['user_id' => $this->user_id, 'judul' => $judul, 'isi' => $isi]);
+    }
+
     public function statusLabel(): string
     {
         return self::STATUS[$this->status] ?? $this->status;

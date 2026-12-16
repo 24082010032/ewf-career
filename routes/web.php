@@ -77,6 +77,25 @@ Route::middleware(['auth', EnsureRole::class . ':hrd'])->group(function () {
         ->whereNumber('id')
         ->name('hrd.pelamar.evaluasi');
 
+    // Seleksi & Status
+    Route::get('/hrd/seleksi', [HrdController::class, 'seleksi'])
+        ->name('hrd.seleksi');
+
+    Route::put('/hrd/seleksi/{id}', [HrdController::class, 'ubahStatus'])
+        ->whereNumber('id')
+        ->name('hrd.seleksi.ubah');
+
+    Route::post('/hrd/seleksi/{id}/jadwal', [HrdController::class, 'jadwalWawancara'])
+        ->whereNumber('id')
+        ->name('hrd.seleksi.jadwal');
+
+    // Pengumuman
+    Route::get('/hrd/pengumuman', [HrdController::class, 'pengumuman'])
+        ->name('hrd.pengumuman');
+
+    Route::post('/hrd/pengumuman', [HrdController::class, 'kirimPengumuman'])
+        ->name('hrd.pengumuman.kirim');
+
     // Daftar Dokumen Pelamar
     Route::get('/hrd/dokumen', [HrdController::class, 'dataDokumen'])
         ->name('hrd.dokumen');
@@ -201,3 +220,38 @@ Route::middleware(['auth', EnsureRole::class . ':admin'])->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// Template surat lamaran & surat penerimaan
+Route::view('/template-surat-lamaran', 'surat.lamaran')->name('surat.lamaran');
+
+Route::get('/surat-penerimaan/{id}', function (int $id) {
+    $lamaran = \App\Models\Lamaran::with(['user', 'lowongan'])
+        ->where('user_id', auth()->id())
+        ->where('status', 'diterima')
+        ->findOrFail($id);
+
+    return view('surat.penerimaan', compact('lamaran'));
+})->middleware('auth')->whereNumber('id')->name('surat.penerimaan');
+
+// Notifikasi (pelamar & HRD)
+Route::get('/notifikasi', function () {
+    $daftar = auth()->user()->notifikasi()->latest()->paginate(15);
+    auth()->user()->notifikasi()->whereIn('id', $daftar->pluck('id'))->update(['sudah_baca' => true]);
+
+    return view('notifikasi', compact('daftar'));
+})->middleware('auth')->name('notifikasi');
+
+// Info dari admin ke HRD
+Route::middleware(['auth', \App\Http\Middleware\EnsureRole::class . ':admin'])->group(function () {
+    Route::view('/admin/info-hrd', 'dasbor.admin.info')->name('admin.info');
+
+    Route::post('/admin/info-hrd', function (\Illuminate\Http\Request $request) {
+        $data = $request->validate(['judul' => 'required|string|max:150', 'isi' => 'required|string|max:2000']);
+
+        foreach (\App\Models\User::where('role', 'hrd')->pluck('id') as $id) {
+            \App\Models\Notifikasi::create($data + ['user_id' => $id]);
+        }
+
+        return back()->with('success', 'Info terkirim ke HRD.');
+    })->name('admin.info.kirim');
+});

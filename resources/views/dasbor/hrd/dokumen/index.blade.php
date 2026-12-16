@@ -31,11 +31,12 @@
                     </div>
                     <div class="flex gap-2 text-xs font-semibold">
                         <span class="rounded-full bg-slate-100 px-3 py-1 text-slate-600">{{ $item->lowongan?->kategori === 'magang' ? 'Magang' : 'Pekerja' }}</span>
-                        <span class="rounded-full bg-blue-50 px-3 py-1 text-blue-800">{{ $item->dokumen->pluck('jenis')->unique()->count() }}/4 dokumen · Lihat detail</span>
+                        <span class="rounded-full bg-blue-50 px-3 py-1 text-blue-800">{{ $item->dokumen->pluck('jenis')->unique()->count() }}/{{ $item->lowongan?->kategori === 'magang' ? 3 : 4 }} dokumen · Lihat detail</span>
                     </div>
                 </summary>
                 <div class="grid gap-3 border-t border-slate-100 p-4 sm:grid-cols-2">
                     @foreach ($jenisList as $key => $label)
+                        @continue($item->lowongan?->kategori === 'magang' ? in_array($key, ['ijazah_transkrip', 'sertifikat']) : $key === 'proposal')
                         @php $file = $item->dokumen->firstWhere('jenis', $key); @endphp
                         <div class="rounded-lg border border-slate-200 p-3">
                             <p class="text-sm font-semibold text-slate-700">{{ $label }}</p>

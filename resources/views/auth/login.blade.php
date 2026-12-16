@@ -171,5 +171,6 @@
         icon.textContent = tersembunyi ? 'visibility_off' : 'visibility';
     }
 </script>
+    @include('partials.interaktif')
 </body>
 </html>

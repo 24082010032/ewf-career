@@ -237,5 +237,7 @@
     })();
 </script>
 @stack('scripts')
+    @include('partials.popup-daftar')
+    @include('partials.interaktif')
 </body>
 </html>

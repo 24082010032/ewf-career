@@ -3,14 +3,17 @@
 @section('title', 'Dasbor HRD')
 
 @section('content')
-<div class="mb-6">
-    <h1 class="text-3xl font-extrabold text-primary tracking-tight">Dasbor HRD</h1>
-    <p class="text-on-surface-variant mt-1">Ringkasan rekrutmen: lamaran kerja dan pendaftaran magang.</p>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6 text-white" style="background:linear-gradient(120deg,#16294A,#2F5A8C)">
+    <div>
+        <h1 class="text-3xl font-extrabold tracking-tight">Dasbor HRD</h1>
+        <p class="mt-1 text-sm text-slate-200">Ringkasan rekrutmen: lamaran kerja dan pendaftaran magang.</p>
+    </div>
+    <a href="{{ route('hrd.seleksi') }}" class="rounded-xl px-5 py-3 text-sm font-bold" style="background:#F5B942;color:#16294A">Buka Seleksi →</a>
 </div>
 
 <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
     @foreach ([['groups', 'Total Pendaftar', $total], ['work', 'Lamaran Kerja', $kerja], ['school', 'Pendaftar Magang', $magang], ['pending_actions', 'Perlu Ditinjau', $perlu], ['campaign', 'Lowongan Aktif', $lowongan->count()]] as [$ik, $lb, $n])
-        <div class="p-5 rounded-2xl bg-white shadow-sm border border-surface-container">
+        <div class="p-5 rounded-xl bg-white shadow-sm border border-surface-container" style="border-top:4px solid {{ ['#2F5A8C', '#0F766E', '#7C3AED', '#D97706', '#DC2626'][$loop->index] }}">
             <span class="w-10 h-10 rounded-xl bg-surface-container grid place-items-center text-primary mb-3"><span class="material-symbols-outlined">{{ $ik }}</span></span>
             <div class="text-3xl font-extrabold text-primary leading-none">{{ $n }}</div>
             <div class="text-xs text-on-surface-variant mt-1">{{ $lb }}</div>
@@ -65,7 +68,6 @@
                 </tbody>
             </table>
         </div>
-        <p class="text-xs text-on-surface-variant mt-4">Ubah status, periksa dokumen, dan kelola lowongan akan ditambahkan di tahap berikutnya.</p>
     </section>
 </div>
 

@@ -245,6 +245,7 @@
             ['Program Magang', 'school', route('admin.magang'), request()->routeIs('admin.magang*')],
             ['Monitoring Pelamar', 'groups', route('admin.pelamar'), request()->routeIs('admin.pelamar*')],
             ['Laporan Tahunan', 'analytics', route('admin.laporan'), request()->routeIs('admin.laporan*')],
+            ['Info ke HRD', 'campaign', route('admin.info'), request()->routeIs('admin.info*')],
             ['Profil Saya', 'person', route('profil'), request()->routeIs('profil')],
         ],
 
@@ -254,8 +255,8 @@
             ['Program Magang', 'school', route('hrd.magang'), request()->routeIs('hrd.magang*')],
             ['Data Pelamar', 'groups', route('hrd.pelamar'), request()->routeIs('hrd.pelamar*')],
             ['Dokumen Pelamar', 'folder_shared', route('hrd.dokumen'), request()->routeIs('hrd.dokumen*')],
-            ['Seleksi & Status', 'fact_check', null, false],
-            ['Pengumuman', 'campaign', null, false],
+            ['Seleksi & Status', 'fact_check', route('hrd.seleksi'), request()->routeIs('hrd.seleksi*')],
+            ['Pengumuman', 'campaign', route('hrd.pengumuman'), request()->routeIs('hrd.pengumuman*')],
             ['Profil Saya', 'person', route('profil'), request()->routeIs('profil')],
         ],
 
@@ -304,6 +305,7 @@
             Lihat Website
         </a>
 
+        @include('partials.lonceng')
         <x-avatar-menu />
     </div>
 </header>
@@ -485,7 +487,7 @@
 
 @else
 
-    <main class="pt-20 p-4 lg:p-8 max-w-6xl mx-auto">
+    <main class="p-4 pt-24 lg:p-8 lg:pt-24 max-w-6xl mx-auto">
         @yield('content')
     </main>
 
@@ -566,5 +568,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
 @stack('scripts')
 
+    @include('partials.interaktif')
 </body>
 </html>

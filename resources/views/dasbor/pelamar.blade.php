@@ -3,6 +3,7 @@
 @section('title', 'Dasbor Pelamar')
 
 @section('content')
+@include('partials.pengumuman')
 @php $nama = \Illuminate\Support\Str::words(auth()->user()->name, 1, ''); @endphp
 
 <div class="mb-6">

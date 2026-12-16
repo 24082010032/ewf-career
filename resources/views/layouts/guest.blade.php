@@ -26,5 +26,6 @@
                 {{ $slot }}
             </div>
         </div>
-    </body>
+        @include('partials.interaktif')
+</body>
 </html>

@@ -9,6 +9,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Lowongan extends Model
 {
+    /** HRD otomatis diberi tahu saat ada lowongan baru. */
+    protected static function booted(): void
+    {
+        static::created(function (self $lowongan) {
+            foreach (User::where('role', 'hrd')->pluck('id') as $id) {
+                Notifikasi::create(['user_id' => $id, 'judul' => 'Lowongan baru: ' . $lowongan->judul, 'isi' => 'Admin menambahkan lowongan baru.']);
+            }
+        });
+    }
+
     protected $table = 'lowongan';
     protected $guarded = [];
 

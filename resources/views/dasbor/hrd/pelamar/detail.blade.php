@@ -305,26 +305,8 @@
             </div>
 
             {{-- STATUS LAMARAN --}}
-            <div>
-                <label for="status"
-                       class="mb-2 block text-sm font-semibold text-gray-700">
-                    Status Lamaran
-                </label>
-
-                <select id="status"
-                        name="status"
-                        required
-                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 focus:border-[#24466D] focus:outline-none focus:ring-1 focus:ring-[#24466D]">
-
-                    @foreach ($statusList as $key => $label)
-                        <option value="{{ $key }}"
-                            {{ old('status', $lamaran->status) == $key ? 'selected' : '' }}>
-                            {{ $label }}
-                        </option>
-                    @endforeach
-
-                </select>
-            </div>
+            <p class="text-sm text-gray-600">Status: <b>{{ $lamaran->statusLabel() }}</b> ·
+                <a href="{{ route('hrd.seleksi') }}" class="font-semibold text-blue-800 hover:underline">Putuskan di Seleksi &amp; Status</a></p>
 
             {{-- CATATAN HRD --}}
             <div>

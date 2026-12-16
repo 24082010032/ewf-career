@@ -118,13 +118,10 @@ class HrdController extends Controller
         $request->validate([
             'skor_evaluasi' => 'nullable|integer|min:0|max:100',
             'catatan_hrd' => 'nullable|string',
-            'status' => 'required|in:' . implode(',', array_keys(Lamaran::STATUS)),
         ], [
             'skor_evaluasi.integer' => 'Skor harus berupa angka.',
             'skor_evaluasi.min' => 'Skor minimal adalah 0.',
             'skor_evaluasi.max' => 'Skor maksimal adalah 100.',
-            'status.required' => 'Status lamaran wajib dipilih.',
-            'status.in' => 'Status lamaran tidak valid.',
         ]);
 
         $lamaran = Lamaran::findOrFail($id);
@@ -132,7 +129,6 @@ class HrdController extends Controller
         $lamaran->update([
             'skor_evaluasi' => $request->skor_evaluasi,
             'catatan_hrd' => $request->catatan_hrd,
-            'status' => $request->status,
         ]);
 
         return redirect()
@@ -169,6 +165,7 @@ class HrdController extends Controller
             'surat_lamaran' => 'Surat Lamaran',
             'ijazah_transkrip' => 'Ijazah / Transkrip',
             'sertifikat' => 'Sertifikat',
+            'proposal' => 'Proposal Magang',
         ];
 
         $kategori = $request->kategori;
@@ -280,5 +277,103 @@ class HrdController extends Controller
             'cari' => $request->cari,
             'status' => $request->status,
         ]);
+    }
+
+    // =====================================================
+    // SELEKSI & STATUS
+    // =====================================================
+
+    public function seleksi(Request $request)
+    {
+        $status = array_key_exists((string) $request->status, Lamaran::STATUS) ? $request->status : null;
+
+        $lamaran = Lamaran::with(['user.profil', 'lowongan', 'dokumen', 'wawancara'])
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $jumlah = Lamaran::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+
+        return view('dasbor.hrd.seleksi', compact('lamaran', 'status', 'jumlah'));
+    }
+
+    public function ubahStatus(Request $request, $id)
+    {
+        $data = $request->validate([
+            'status' => 'required|in:' . implode(',', array_keys(Lamaran::STATUS)),
+        ]);
+
+        $lamaran = Lamaran::findOrFail($id);
+        $lamaran->update($data);
+        $lamaran->kabari('Status lamaran: ' . $lamaran->statusLabel(), "Lamaran {$lamaran->no_registrasi} sekarang berstatus {$lamaran->statusLabel()}.");
+
+        return back()->with('success', 'Status lamaran berhasil diperbarui.');
+    }
+
+    // =====================================================
+    // PENGUMUMAN
+    // =====================================================
+
+    public function pengumuman()
+    {
+        return view('dasbor.hrd.pengumuman', [
+            'lowongan' => \App\Models\Lowongan::orderBy('judul')->get(['id', 'judul']),
+            'riwayat' => \App\Models\Notifikasi::selectRaw('judul, isi, created_at, count(*) as penerima')
+                ->where('judul', 'not like', 'Status lamaran:%')
+                ->where('judul', 'not like', 'Jadwal wawancara%')
+                ->groupBy('judul', 'isi', 'created_at')
+                ->orderByDesc('created_at')
+                ->limit(10)
+                ->get(),
+        ]);
+    }
+
+    public function kirimPengumuman(Request $request)
+    {
+        $data = $request->validate([
+            'judul' => 'required|string|max:150',
+            'isi' => 'required|string|max:2000',
+            'lowongan_id' => 'nullable|exists:lowongan,id',
+        ]);
+
+        $penerima = Lamaran::when($data['lowongan_id'] ?? null, fn ($q, $id) => $q->where('lowongan_id', $id))
+            ->distinct()
+            ->pluck('user_id');
+
+        if ($penerima->isEmpty()) {
+            return back()->withInput()->withErrors(['lowongan_id' => 'Belum ada pelamar untuk tujuan ini.']);
+        }
+
+        $sekarang = now();
+
+        \App\Models\Notifikasi::insert($penerima->map(fn ($id) => [
+            'user_id' => $id,
+            'judul' => $data['judul'],
+            'isi' => $data['isi'],
+            'created_at' => $sekarang,
+            'updated_at' => $sekarang,
+        ])->all());
+
+        return back()->with('success', "Pengumuman terkirim ke {$penerima->count()} pelamar.");
+    }
+
+    public function jadwalWawancara(Request $request, $id)
+    {
+        $data = $request->validate([
+            'media' => 'required|in:Online,Di Kantor',
+            'waktu' => 'required|date|after:now',
+            'link_atau_ruang' => 'required|string|max:255',
+        ]);
+
+        $lamaran = Lamaran::whereIn('status', ['lolos_administrasi', 'tahap_seleksi'])->findOrFail($id);
+        \App\Models\Wawancara::create($data + ['lamaran_id' => $lamaran->id]);
+        $lamaran->update(['status' => 'tahap_seleksi']);
+
+        $waktu = \Illuminate\Support\Carbon::parse($data['waktu'])->format('d/m/Y H:i');
+        $tempat = $data['media'] === 'Online' ? 'Link Zoom' : 'Datang ke kantor';
+        $lamaran->kabari('Jadwal wawancara ' . $data['media'], "Waktu: {$waktu} WIB\n{$tempat}: {$data['link_atau_ruang']}");
+
+        return back()->with('success', 'Jadwal wawancara terkirim ke pelamar.');
     }
 }

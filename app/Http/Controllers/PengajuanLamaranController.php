@@ -49,47 +49,54 @@ class PengajuanLamaranController extends Controller
                 ->with('error', 'Kamu sudah pernah melamar lowongan ini.');
         }
 
-        // Semua data boleh kosong untuk sementara.
+        // Data lamaran wajib lengkap.
         $validated = $request->validate([
             // Data pribadi
-            'nik' => 'nullable|digits:16',
-            'tempat_lahir' => 'nullable|string|max:80',
-            'tanggal_lahir' => 'nullable|date|before:today',
+            'nik' => 'required|digits:16',
+            'tempat_lahir' => 'required|string|max:80',
+            'tanggal_lahir' => 'required|date|before:today',
             'jenis_kelamin' => [
-                'nullable',
+                'required',
                 Rule::in(['Laki-laki', 'Perempuan']),
             ],
             'status_pernikahan' => [
-                'nullable',
+                Rule::requiredIf($lowongan->kategori !== 'magang'), 'nullable',
                 Rule::in(['Belum Menikah', 'Menikah', 'Lainnya']),
             ],
-            'alamat_domisili' => 'nullable|string|max:1000',
-            'no_whatsapp' => 'nullable|string|max:20',
+            'alamat_domisili' => 'required|string|max:1000',
+            'no_whatsapp' => 'required|string|max:20',
 
             // Pendidikan
             'jenjang' => [
-                'nullable',
+                'required',
                 Rule::in(['SMA/SMK', 'D3', 'S1', 'S2']),
             ],
-            'institusi' => 'nullable|string|max:150',
-            'jurusan' => 'nullable|string|max:100',
+            'institusi' => 'required|string|max:150',
+            'jurusan' => 'required|string|max:100',
             'ipk' => 'nullable|numeric|min:0|max:4',
-            'tahun_lulus' => 'nullable|integer|min:1950|max:' . (date('Y') + 5),
+            'tahun_lulus' => 'required|integer|min:1950|max:' . (date('Y') + 5),
             'pengalaman_organisasi' => 'nullable|string|max:255',
+
+            // Khusus magang / kerja
+            'semester' => [Rule::requiredIf($lowongan->kategori === 'magang'), 'nullable', 'string', 'max:20'],
+            'durasi_magang' => [Rule::requiredIf($lowongan->kategori === 'magang'), 'nullable', 'string', 'max:20'],
+            'gaji_harapan' => 'nullable|string|max:40',
 
             // Informasi lamaran
             'kesiapan_mulai' => [
-                'nullable',
+                'required',
                 Rule::in(['Segera', '1 Bulan', 'Awal Bulan Depan']),
             ],
             'sumber_informasi' => 'nullable|string|max:60',
 
-            // Dokumen: opsional, semua format file, maksimal 5 MB.
-            'cv' => 'nullable|file|max:5120',
-            'surat_lamaran' => 'nullable|file|max:5120',
-            'ijazah_transkrip' => 'nullable|file|max:5120',
+            // Dokumen wajib (kecuali sertifikat), semua format file, maksimal 5 MB.
+            'cv' => 'required|file|max:5120',
+            'surat_lamaran' => 'required|file|max:5120',
+            'ijazah_transkrip' => [Rule::requiredIf($lowongan->kategori !== 'magang'), 'nullable', 'file', 'max:5120'],
             'sertifikat' => 'nullable|file|max:5120',
+            'proposal' => [Rule::requiredIf($lowongan->kategori === 'magang'), 'nullable', 'file', 'max:5120'],
         ], [
+            'required' => ':attribute wajib diisi.',
             'nik.digits' => 'NIK harus terdiri dari 16 digit.',
             'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
             '*.max' => 'Ukuran file maksimal 5 MB.',
@@ -136,6 +143,9 @@ class PengajuanLamaranController extends Controller
                     'kesiapan_mulai' => $validated['kesiapan_mulai'] ?? 'Segera',
                     'sumber_informasi' => $validated['sumber_informasi'] ?? null,
                     'status' => 'menunggu',
+                    'semester' => $validated['semester'] ?? null,
+                    'durasi_magang' => $validated['durasi_magang'] ?? null,
+                    'gaji_harapan' => $validated['gaji_harapan'] ?? null,
                 ]);
 
                 // Simpan dokumen yang diunggah saja.
@@ -144,6 +154,7 @@ class PengajuanLamaranController extends Controller
                     'surat_lamaran' => 'surat_lamaran',
                     'ijazah_transkrip' => 'ijazah_transkrip',
                     'sertifikat' => 'sertifikat',
+                    'proposal' => 'proposal',
                 ];
 
                 foreach ($jenisDokumen as $field => $jenis) {

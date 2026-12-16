@@ -41,6 +41,7 @@ class StatusLamaran
     {
         return match ($status) {
             'diterima' => 'bg-emerald-50 text-emerald-800',
+            'tidak_lolos' => 'bg-error-container text-error',
             'ditolak'  => 'bg-error-container text-error',
             default    => 'bg-surface-container text-secondary',
         };
@@ -56,7 +57,7 @@ class StatusLamaran
 
         $tahap = [['Pendaftaran diterima', 'selesai', $tgl]];
 
-        if ($status === 'ditolak') {
+        if (in_array($status, ['ditolak', 'tidak_lolos'], true)) {
             $tahap[] = ['Keputusan akhir', 'ditolak', 'Lamaran tidak dilanjutkan'];
 
             return $tahap;

@@ -1,5 +1,7 @@
 @extends('layouts.publik')
 
+@php $magang = $lowongan->kategori === 'magang'; @endphp
+
 @section('title', 'Formulir Pengajuan Lamaran')
 
 @section('content')
@@ -18,7 +20,7 @@
                     FORMULIR PENDAFTARAN
                 </span>
 
-                <h1 class="mt-4 text-2xl md:text-3xl font-extrabold text-primary">Formulir Pengajuan Lamaran</h1>
+                <h1 class="mt-4 text-2xl md:text-3xl font-extrabold text-primary">{{ $magang ? 'Formulir Pendaftaran Magang' : 'Formulir Lamaran Kerja' }}</h1>
                 <p class="mt-2 text-sm text-on-surface-variant leading-relaxed">
                     Lengkapi informasi pribadi, riwayat pendidikan, dan dokumen sebagai bagian dari proses rekrutmen PT Equityworld Futures.
                 </p>
@@ -121,6 +123,7 @@
                         </select>
                     </div>
 
+                    @unless ($magang)
                     <div>
                         <label class="form-label">Status Pernikahan</label>
                         <select name="status_pernikahan" class="form-input">
@@ -130,6 +133,7 @@
                             @endforeach
                         </select>
                     </div>
+                    @endunless
 
                     <div class="md:col-span-2">
                         <label class="form-label">Alamat Domisili</label>
@@ -162,7 +166,7 @@
                     </div>
 
                     <div>
-                        <label class="form-label">Tahun Lulus</label>
+                        <label class="form-label">{{ $magang ? 'Perkiraan Tahun Lulus' : 'Tahun Lulus' }}</label>
                         <input type="number" name="tahun_lulus" value="{{ old('tahun_lulus', $profil->tahun_lulus ?? '') }}" min="1950" max="{{ date('Y') + 5 }}" placeholder="Contoh: 2026" class="form-input">
                     </div>
 
@@ -183,7 +187,7 @@
                     </div>
 
                     <div>
-                        <label class="form-label">Pengalaman Organisasi</label>
+                        <label class="form-label">{{ $magang ? 'Kegiatan / Organisasi' : 'Pengalaman Organisasi' }}</label>
                         <input type="text" name="pengalaman_organisasi" value="{{ old('pengalaman_organisasi', $profil->pengalaman_organisasi ?? '') }}" maxlength="255" placeholder="Opsional" class="form-input">
                     </div>
                 </div>
@@ -203,7 +207,7 @@
 
                 <div class="grid gap-5 md:grid-cols-2">
                     <div>
-                        <label class="form-label">Kesiapan Mulai Bekerja</label>
+                        <label class="form-label">{{ $magang ? 'Rencana Mulai Magang' : 'Kesiapan Mulai' }} Bekerja</label>
                         <select name="kesiapan_mulai" class="form-input">
                             <option value="">Pilih kesiapan</option>
                             @foreach (['Segera', '1 Bulan', 'Awal Bulan Depan'] as $pilihan)
@@ -239,8 +243,8 @@
                 <div class="grid gap-5 md:grid-cols-2">
                     @foreach ([
                         'cv' => 'Curriculum Vitae (CV)',
-                        'surat_lamaran' => 'Surat Lamaran',
-                        'ijazah_transkrip' => 'Ijazah / Transkrip Nilai',
+                        'surat_lamaran' => $magang ? 'Surat Pengantar Kampus / Sekolah' : 'Surat Lamaran',
+                        'ijazah_transkrip' => $magang ? 'Transkrip Nilai / Rapor' : 'Ijazah / Transkrip Nilai',
                         'sertifikat' => 'Sertifikat Pendukung',
                     ] as $field => $label)
                         <div class="rounded-xl border border-dashed border-surface-container-high p-4">

@@ -146,25 +146,20 @@ class HrdController extends Controller
 
     public function dataDokumen(Request $request)
     {
-        $query = DokumenLamaran::with([
-            'lamaran.user',
-            'lamaran.lowongan',
-        ]);
+        // Satu baris per lamaran, semua dokumennya digabung.
+        $query = Lamaran::with(['user', 'lowongan', 'dokumen'])->whereHas('dokumen');
 
         if ($request->filled('cari')) {
             $cari = $request->cari;
 
             $query->where(function ($q) use ($cari) {
-                $q->where('nama_file', 'like', "%{$cari}%")
-                    ->orWhereHas('lamaran', function ($lamaran) use ($cari) {
-                        $lamaran->where('no_registrasi', 'like', "%{$cari}%")
-                            ->orWhereHas('user', function ($user) use ($cari) {
-                                $user->where('name', 'like', "%{$cari}%")
-                                    ->orWhere('email', 'like', "%{$cari}%");
-                            })
-                            ->orWhereHas('lowongan', function ($lowongan) use ($cari) {
-                                $lowongan->where('judul', 'like', "%{$cari}%");
-                            });
+                $q->where('no_registrasi', 'like', "%{$cari}%")
+                    ->orWhereHas('user', function ($user) use ($cari) {
+                        $user->where('name', 'like', "%{$cari}%")
+                            ->orWhere('email', 'like', "%{$cari}%");
+                    })
+                    ->orWhereHas('lowongan', function ($lowongan) use ($cari) {
+                        $lowongan->where('judul', 'like', "%{$cari}%");
                     });
             });
         }
@@ -176,23 +171,19 @@ class HrdController extends Controller
             'sertifikat' => 'Sertifikat',
         ];
 
-        if (
-            $request->filled('jenis') &&
-            array_key_exists($request->jenis, $jenisList)
-        ) {
-            $query->where('jenis', $request->jenis);
+        $kategori = $request->kategori;
+
+        if (in_array($kategori, ['karier', 'magang'], true)) {
+            $query->whereHas('lowongan', fn ($q) => $q->where('kategori', $kategori));
         }
 
-        $dokumen = $query
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $lamaran = $query->latest()->paginate(10)->withQueryString();
 
         return view('dasbor.hrd.dokumen.index', [
-            'dokumen' => $dokumen,
+            'lamaran' => $lamaran,
             'jenisList' => $jenisList,
             'cari' => $request->cari,
-            'jenis' => $request->jenis,
+            'kategori' => $kategori,
         ]);
     }
 

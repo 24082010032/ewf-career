@@ -253,7 +253,7 @@
             ['Lowongan Kerja', 'work', route('hrd.lowongan'), request()->routeIs('hrd.lowongan*')],
             ['Program Magang', 'school', route('hrd.magang'), request()->routeIs('hrd.magang*')],
             ['Data Pelamar', 'groups', route('hrd.pelamar'), request()->routeIs('hrd.pelamar*')],
-            ['Dokumen Pelamar', 'folder_shared', null, false],
+            ['Dokumen Pelamar', 'folder_shared', route('hrd.dokumen'), request()->routeIs('hrd.dokumen*')],
             ['Seleksi & Status', 'fact_check', null, false],
             ['Pengumuman', 'campaign', null, false],
             ['Profil Saya', 'person', route('profil'), request()->routeIs('profil')],

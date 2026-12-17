@@ -320,6 +320,7 @@ class HrdController extends Controller
         return view('dasbor.hrd.pengumuman', [
             'lowongan' => \App\Models\Lowongan::orderBy('judul')->get(['id', 'judul']),
             'riwayat' => \App\Models\Notifikasi::selectRaw('judul, isi, created_at, count(*) as penerima')
+                ->whereIn('user_id', \App\Models\User::where('role', 'pelamar')->select('id'))
                 ->where('judul', 'not like', 'Status lamaran:%')
                 ->where('judul', 'not like', 'Jadwal wawancara%')
                 ->groupBy('judul', 'isi', 'created_at')

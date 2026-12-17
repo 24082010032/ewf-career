@@ -24,7 +24,7 @@
             'cta2'  => null,
         ],
         [
-            'foto'  => null,
+            'foto'  => 'images/tim-ewf.jpg',
             'badge' => 'Program Magang',
             'judul' => 'Persiapkan Diri Sejak di Bangku Kuliah',
             'isi'   => 'Program magang untuk mahasiswa aktif yang ingin mendalami industri perdagangan berjangka.',
@@ -32,7 +32,7 @@
             'cta2'  => null,
         ],
         [
-            'foto'  => null,
+            'foto'  => 'images/bebas-biaya.svg',
             'badge' => 'Seleksi Bebas Biaya',
             'judul' => 'Waspada Penipuan Atas Nama Rekrutmen',
             'isi'   => 'Seluruh proses seleksi tidak dipungut biaya apa pun. Jangan transfer uang kepada pihak mana pun.',

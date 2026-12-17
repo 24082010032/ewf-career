@@ -31,6 +31,16 @@ class Lamaran extends Model
         'diterima'           => 'Dinyatakan diterima',
     ];
 
+    /** HRD diberi tahu saat ada lamaran masuk. */
+    protected static function booted(): void
+    {
+        static::created(function (self $lamaran) {
+            foreach (User::where('role', 'hrd')->pluck('id') as $id) {
+                Notifikasi::create(['user_id' => $id, 'judul' => 'Lamaran baru masuk', 'isi' => ($lamaran->user?->name ?? 'Pelamar') . ' melamar ' . ($lamaran->lowongan?->judul ?? 'lowongan') . '.']);
+            }
+        });
+    }
+
     /** Rekomendasi otomatis; keputusan tetap dikonfirmasi HRD. */
     public function rekomendasi(): array
     {

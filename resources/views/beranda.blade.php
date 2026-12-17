@@ -22,7 +22,7 @@
             'cta2'  => ['Legalitas', route('legalitas')],
         ],
         [
-            'foto'  => null,
+            'foto'  => 'images/tim-ewf.jpg',
             'badge' => 'Program Magang',
             'judul' => 'Magang untuk Mahasiswa yang Ingin Berkembang',
             'isi'   => 'Dapatkan pengalaman langsung di industri perdagangan berjangka bersama mentor berpengalaman.',
@@ -30,7 +30,7 @@
             'cta2'  => ['Daftar Akun', route('register')],
         ],
         [
-            'foto'  => null,
+            'foto'  => 'images/bebas-biaya.svg',
             'badge' => 'Seleksi Bebas Biaya',
             'judul' => 'Seluruh Proses Seleksi Tanpa Biaya',
             'isi'   => 'Waspada penipuan. Perusahaan tidak pernah meminta uang dalam proses rekrutmen.',

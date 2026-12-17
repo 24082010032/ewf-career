@@ -26,3 +26,15 @@
     #avm-panel nav a, #avm-panel nav button { padding-top: 7px; padding-bottom: 7px; }
 </style>
 @endif
+@if (auth()->user()?->role === 'hrd')
+<style>
+    /* Kepala halaman HRD */
+    main .space-y-6 > div:first-child { background: linear-gradient(120deg, #16294A, #2F5A8C); border-radius: 18px; padding: 24px; box-shadow: 0 10px 24px rgba(22,41,74,.18); }
+    main .space-y-6 > div:first-child h1 { color: #fff; }
+    main .space-y-6 > div:first-child p { color: #D6E2F2; }
+    /* Kartu, filter, dan tabel */
+    main form.rounded-xl, main .space-y-3 > div.rounded-xl, main .space-y-3 > details.rounded-xl { border-left: 4px solid #2F5A8C; box-shadow: 0 4px 14px rgba(22,41,74,.07); }
+    main thead tr, main thead th { background: #E8EFF9; color: #16294A; }
+    main tbody tr:hover { background: #F5F8FD; }
+</style>
+@endif
